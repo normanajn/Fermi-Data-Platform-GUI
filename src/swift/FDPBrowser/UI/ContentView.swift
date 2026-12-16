@@ -56,7 +56,7 @@ struct ContentView: View {
                     .disabled(browser.selection.isEmpty)
                 Button { chooseUploadFiles() } label: { Label("Upload", systemImage: "arrow.up.circle") }
                 Button { newFolder = true } label: { Label("New Folder", systemImage: "folder.badge.plus") }
-                Button(role: .destructive) { browser.requestDelete(browser.selectedEntries.map(\.path)) } label: { Label("Delete", systemImage: "trash") }
+                Button(role: .destructive) { browser.requestDelete(browser.selectedEntries.map(\.location)) } label: { Label("Delete", systemImage: "trash") }
                     .disabled(browser.selection.isEmpty)
                 Button { declaring = true } label: { Label("Declare", systemImage: "tag") }
                     .disabled(browser.selection.isEmpty)
@@ -71,9 +71,8 @@ struct ContentView: View {
             // new window or tab.
             let args = model.launchArgumentsUsed ? LaunchArguments([]) : LaunchArguments()
             model.launchArgumentsUsed = true
-            if let p = args.path { browser.currentPath = p }
+            browser.navigate(args.path ?? browser.currentPath, recordHistory: false)
             pathText = browser.currentPath
-            browser.navigate(browser.currentPath, recordHistory: false)
             model.refreshRoles()
             if let name = args.select {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -106,11 +105,10 @@ struct ContentView: View {
             Button("Delete", role: .destructive) { browser.deletePending() }
             Button("Cancel", role: .cancel) { browser.pendingDelete = [] }
         } message: {
-            let names = browser.pendingDelete.map { ($0 as NSString).lastPathComponent }
-            Text(names.prefix(8).joined(separator: "\n") + (names.count > 8 ? "\n... and \(names.count - 8) more" : ""))
+            Text(browser.pendingDeleteSummary)
         }
         .sheet(isPresented: $declaring) {
-            DeclareView(paths: browser.selectedEntries.map(\.path)).environment(model)
+            DeclareView(paths: browser.selectedEntries.map(\.location)).environment(model)
         }
         .alert("Token login", isPresented: Binding(get: { model.loginURL != nil }, set: { if !$0 { model.loginURL = nil } })) {
             Button("Open Browser") { if let u = model.loginURL { NSWorkspace.shared.open(u) } }
@@ -132,7 +130,7 @@ struct ContentView: View {
         panel.canCreateDirectories = true
         panel.prompt = "Download Here"
         if panel.runModal() == .OK, let url = panel.url {
-            browser.download(browser.selectedEntries.map(\.path), to: url)
+            browser.download(browser.selectedEntries.map(\.location), to: url)
         }
     }
 
@@ -308,8 +306,8 @@ struct FileListView: View {
                     .foregroundStyle(e.isDirectory ? Color.accentColor : Color.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
-                    .onHover { if $0 { model.loadTokenTip(e.path) } }
-                    .help(model.tokenTips[e.path] ?? "")
+                    .onHover { if $0 { model.loadTokenTip(e.location) } }
+                    .help(model.tokenTips[e.location] ?? "")
             }
             .width(min: 160, ideal: 300)
             TableColumn("Size", value: \.size) { e in Text(e.isDirectory ? "" : Fmt.size(e.size)).monospacedDigit() }
@@ -323,7 +321,7 @@ struct FileListView: View {
         }
         .contextMenu(forSelectionType: FDPEntry.ID.self) { ids in
             if ids.count == 1, let e = browser.entries.first(where: { $0.id == ids.first }), e.isDirectory {
-                Button("Open") { browser.navigate(e.path) }
+                Button("Open") { browser.navigate(e.location) }
             }
             Button("Copy URL") {
                 NSPasteboard.general.clearContents()
@@ -332,7 +330,7 @@ struct FileListView: View {
             }
             Button("Copy Path") {
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(ids.joined(separator: "\n"), forType: .string)
+                NSPasteboard.general.setString(ids.map { RemoteAddress($0).path }.joined(separator: "\n"), forType: .string)
             }
             if !ids.isEmpty {
                 Divider()
@@ -342,7 +340,7 @@ struct FileListView: View {
             }
         } primaryAction: { ids in
             if ids.count == 1, let e = browser.entries.first(where: { $0.id == ids.first }), e.isDirectory {
-                browser.navigate(e.path)
+                browser.navigate(e.location)
             }
         }
         .overlay {

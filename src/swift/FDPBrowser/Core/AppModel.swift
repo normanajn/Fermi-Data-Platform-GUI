@@ -108,7 +108,7 @@ final class AppModel {
 
     /// Relist every open window (after the configuration changed).
     func refreshAllBrowsers() {
-        for b in browsers.allObjects { b.refresh() }
+        for b in browsers.allObjects { b.reload() }
     }
 
     func append(_ line: String) {
@@ -263,6 +263,11 @@ final class AppModel {
     /// htgettoken); cleared when the set of tokens on disk changes.
     func loadTokenTip(_ path: String) {
         guard let client, tokenTips[path] == nil else { return }
+        let a = RemoteAddress(path)
+        if !a.relative(to: client.configuredServer).server.isEmpty {
+            tokenTips[path] = "\(a.path)\nno token: \(a.server) is not the configured endpoint"
+            return
+        }
         tokenTips[path] = "token: ..."
         Task.detached {
             func line(_ write: Bool) -> String {

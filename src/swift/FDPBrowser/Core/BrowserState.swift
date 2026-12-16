@@ -18,6 +18,8 @@ import SwiftUI
 final class BrowserState {
     let app: AppModel
 
+    /// Directory shown: a path on the configured endpoint, or the full URL of
+    /// a directory on another server (RemoteAddress.text).
     var currentPath: String
     var entries: [FDPEntry] = []
     var selection = Set<FDPEntry.ID>()
@@ -32,7 +34,7 @@ final class BrowserState {
     var metacatRecord: Data?
     var metacatStatus = ""
 
-    /// Paths waiting for the delete confirmation (toolbar Delete or the file
+    /// Locations (FDPEntry.location) waiting for the delete confirmation (toolbar Delete or the file
     /// context menu); empty when no confirmation is shown.
     var pendingDelete: [String] = []
 
@@ -50,13 +52,22 @@ final class BrowserState {
 
     // MARK: navigation
 
-    func navigate(_ path: String, recordHistory: Bool = true) {
+    /// Show a directory: a path, or a URL.  On another server than the
+    /// configured one the entries carry their full URL, so that everything
+    /// done with them goes to the server that is displayed.
+    func navigate(_ target: String, recordHistory: Bool = true) {
         guard let client else { return }
+        let here = RemoteAddress(target).relative(to: client.configuredServer)
+        let path = here.text
         let id = beginNavigation(path, recordHistory: recordHistory)
         Task.detached {
             do {
-                let list = try client.list(path)
-                await MainActor.run { self.finishNavigation(id, path: path, entries: list, error: nil) }
+                var list = try client.list(path)
+                if !here.server.isEmpty {
+                    for i in list.indices { list[i].address = RemoteAddress(server: here.server, path: list[i].path).text }
+                }
+                let entries = list
+                await MainActor.run { self.finishNavigation(id, path: path, entries: entries, error: nil) }
             } catch {
                 let message = error.localizedDescription
                 await MainActor.run { self.finishNavigation(id, path: path, entries: [], error: message) }
@@ -68,6 +79,8 @@ final class BrowserState {
     @discardableResult
     func beginNavigation(_ path: String, recordHistory: Bool = true) -> Int {
         if recordHistory, path != currentPath { history.append(currentPath) }
+        // Rows of another directory must not be acted on while this one loads.
+        if path != currentPath { entries = [] }
         currentPath = path
         listing = true
         listError = nil
@@ -93,8 +106,7 @@ final class BrowserState {
     }
 
     func goUp() {
-        let parent = (currentPath as NSString).deletingLastPathComponent
-        navigate(parent.isEmpty ? "/" : parent)
+        navigate(RemoteAddress(currentPath).parent.text)
     }
 
     func goBack() {
@@ -103,6 +115,14 @@ final class BrowserState {
     }
 
     func refresh() { navigate(currentPath, recordHistory: false) }
+
+    /// Relist after the configuration changed: the rows shown may belong to
+    /// the endpoint configured before.
+    func reload() {
+        entries = []
+        pendingDelete = []
+        refresh()
+    }
 
     // MARK: inspector
 
@@ -113,13 +133,13 @@ final class BrowserState {
             return
         }
         metacatStatus = "querying MetaCat ..."
-        let path = e.path
+        let path = e.path, id = e.id
         Task.detached {
             do {
                 let data = try client.metacat("find_by_path", ["path": path])
                 let arr = (try? JSONSerialization.jsonObject(with: data)) as? [Any] ?? []
                 await MainActor.run {
-                    guard self.singleSelection?.path == path else { return }
+                    guard self.singleSelection?.id == id else { return }
                     self.metacatRecord = arr.isEmpty ? nil : data
                     self.metacatStatus = arr.isEmpty ? "not declared in MetaCat" : ""
                 }
@@ -131,6 +151,7 @@ final class BrowserState {
 
     // MARK: transfers (shared list in AppModel; this window refreshes when done)
 
+    /// paths: FDPEntry.location of the sources.
     func download(_ paths: [String], to dir: URL) {
         app.startTransfer(Transfer(kind: .get, sources: paths, destination: dir.path + "/"),
                           options: FDPTransferOptions(recursive: true, skip_existing: true)) { [weak self] in
@@ -149,7 +170,7 @@ final class BrowserState {
 
     func makeFolder(named name: String) {
         guard let client, !name.isEmpty else { return }
-        let path = currentPath + "/" + name
+        let path = RemoteAddress(currentPath).child(name).text
         Task.detached {
             do {
                 try client.mkdir(path)
@@ -160,7 +181,7 @@ final class BrowserState {
         }
     }
 
-    /// Ask for confirmation before deleting paths (directories recursively).
+    /// Ask for confirmation before deleting locations (directories recursively).
     func requestDelete(_ paths: [String]) {
         pendingDelete = paths
     }
@@ -170,6 +191,16 @@ final class BrowserState {
         let paths = pendingDelete
         pendingDelete = []
         delete(paths)
+    }
+
+    /// "name" of each pending item; the server is named if it is not the
+    /// configured one.
+    var pendingDeleteSummary: String {
+        let items = pendingDelete.map { RemoteAddress($0) }
+        var lines = items.prefix(8).map(\.name)
+        if items.count > 8 { lines.append("... and \(items.count - 8) more") }
+        if let s = items.first?.server, !s.isEmpty { lines.insert("on \(s):", at: 0) }
+        return lines.joined(separator: "\n")
     }
 
     func delete(_ paths: [String]) {

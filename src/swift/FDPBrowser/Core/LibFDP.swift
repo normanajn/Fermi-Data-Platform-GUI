@@ -39,7 +39,13 @@ struct FDPEntry: Codable, Identifiable, Hashable {
     var size: Int64
     var mtime: Int64
     var checksums: [String: String]
-    var id: String { path }
+    /// Full URL when the entry was listed on another server than the
+    /// configured one (set by BrowserState, not part of libfdp's JSON).
+    var address: String?
+    /// What to hand to libfdp to act on this entry; `path` alone would mean
+    /// the configured server.  Use `path` only for MetaCat and for display.
+    var location: String { address ?? path }
+    var id: String { location }
     var isDirectory: Bool { type == "dir" }
     var modified: Date? { mtime > 0 ? Date(timeIntervalSince1970: TimeInterval(mtime)) : nil }
 }
@@ -212,10 +218,19 @@ final class FDPClient: @unchecked Sendable {
         }
     }
 
-    func url(for path: String) -> String {
-        let base = (try? config("endpoints.webdav")) ?? "https://amsc.fnal.gov:2880"
-        let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
-        return base + encoded
+    /// URL of a location (path on the configured WebDAV endpoint, or URL).
+    func url(for location: String) -> String {
+        var a = RemoteAddress(location)
+        if a.server.isEmpty {
+            a.server = RemoteAddress((try? config("endpoints.webdav")) ?? "https://amsc.fnal.gov:2880").server
+        }
+        return a.text
+    }
+
+    /// Server a bare path refers to.
+    var configuredServer: String {
+        let xrootd = (try? config("storage.default_protocol")) == "xrootd"
+        return (try? config(xrootd ? "endpoints.xrootd" : "endpoints.webdav")) ?? ""
     }
 
     // MARK: tokens

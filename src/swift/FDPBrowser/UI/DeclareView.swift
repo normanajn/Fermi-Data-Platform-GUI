@@ -11,7 +11,7 @@ import SwiftUI
 struct DeclareView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let paths: [String]
+    let paths: [String]          // FDPEntry.location
 
     @State private var namespace = ""
     @State private var dataset = ""
@@ -74,9 +74,9 @@ struct DeclareView: View {
         .frame(minWidth: 640, minHeight: 640)
         .onAppear {
             let first = paths.first ?? ""
-            let parts = first.split(separator: "/").map(String.init)
+            let parts = RemoteAddress(first).path.split(separator: "/").map(String.init)
             if parts.count >= 2 { namespace = parts[1] == "public" && parts.count >= 3 ? parts[2] : parts[1] }
-            dataset = (first as NSString).lastPathComponent
+            dataset = RemoteAddress(first).name
         }
     }
 
