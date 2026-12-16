@@ -22,9 +22,11 @@ struct InspectorView: View {
                             if !e.isDirectory { row("Size", "\(Fmt.size(e.size)) (\(e.size) bytes)") }
                             row("Modified", e.modified?.formatted(.iso8601) ?? "")
                             ForEach(e.checksums.sorted(by: <), id: \.key) { k, v in row(k, v) }
-                            row("URL", model.client?.url(for: e.path) ?? "")
-                            row("Read role", (try? model.client?.roleFor(e.path, write: false)).flatMap { $0 }.map { $0.isEmpty ? "(public)" : $0 } ?? "")
-                            row("Write role", (try? model.client?.roleFor(e.path, write: true)).flatMap { $0 } ?? "")
+                            row("URL", model.client?.url(for: e.location) ?? "")
+                            if e.address == nil {   // no FDP token goes to another server
+                                row("Read role", (try? model.client?.roleFor(e.path, write: false)).flatMap { $0 }.map { $0.isEmpty ? "(public)" : $0 } ?? "")
+                                row("Write role", (try? model.client?.roleFor(e.path, write: true)).flatMap { $0 } ?? "")
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

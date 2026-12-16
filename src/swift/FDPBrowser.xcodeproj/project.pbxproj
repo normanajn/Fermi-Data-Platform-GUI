@@ -11,7 +11,9 @@
 		33B61B9D60980CC0CC891102 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3364F68AD0B2D0DC1F83A625 /* DiagnosticsView.swift */; };
 		347AF5FE7CCC5327BF63A9FF /* FDPBrowserApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D09D776369CC35918F1917C /* FDPBrowserApp.swift */; };
 		3FB1D8C2EC7551206C1B97C4 /* DeclareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68EDF2174DEE80388C6A6165 /* DeclareView.swift */; };
+		51501CAC34562C296B4C3FED /* EndpointTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 956C565438737DCB21916A38 /* EndpointTests.swift */; };
 		6B933D39388CCBDC716C47D5 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19657BFC123EF0EB7CC2A4FC /* AppModel.swift */; };
+		6BCB1134A66E5878B4CD397D /* RemoteAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D2FD433321D2457FD2678E /* RemoteAddress.swift */; };
 		71A19D592A8BA7A3F6F92076 /* BrowserState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B2F5C10A50B89FD6DD40AE /* BrowserState.swift */; };
 		8377E13D8D817D3F914F7CB3 /* LibFDPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92038FDB51AAC4E0B612B67F /* LibFDPTests.swift */; };
 		D703E87F157287BD8EF57C87 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B85F36971E135B5D1B2EBA4A /* InspectorView.swift */; };
@@ -32,6 +34,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		13D2FD433321D2457FD2678E /* RemoteAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAddress.swift; sourceTree = "<group>"; };
 		19657BFC123EF0EB7CC2A4FC /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		2B561F83544C7093E33ED121 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3364F68AD0B2D0DC1F83A625 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
@@ -42,6 +45,7 @@
 		6F842349F922F7A14AFCCF3E /* FDPBrowser-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "FDPBrowser-Bridging-Header.h"; sourceTree = "<group>"; };
 		781CD4AE214F1EBF9F1F7268 /* FDPBrowserTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FDPBrowserTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		92038FDB51AAC4E0B612B67F /* LibFDPTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibFDPTests.swift; sourceTree = "<group>"; };
+		956C565438737DCB21916A38 /* EndpointTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointTests.swift; sourceTree = "<group>"; };
 		B4B2F5C10A50B89FD6DD40AE /* BrowserState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserState.swift; sourceTree = "<group>"; };
 		B85F36971E135B5D1B2EBA4A /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		CB229FE4AE7AB2438EAE0806 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -76,6 +80,7 @@
 		5DB4AB3E89C3A4203F8350DC /* FDPBrowserTests */ = {
 			isa = PBXGroup;
 			children = (
+				956C565438737DCB21916A38 /* EndpointTests.swift */,
 				92038FDB51AAC4E0B612B67F /* LibFDPTests.swift */,
 			);
 			path = FDPBrowserTests;
@@ -98,6 +103,7 @@
 				19657BFC123EF0EB7CC2A4FC /* AppModel.swift */,
 				B4B2F5C10A50B89FD6DD40AE /* BrowserState.swift */,
 				D6091D0ED3182EE43D286EDC /* LibFDP.swift */,
+				13D2FD433321D2457FD2678E /* RemoteAddress.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -269,6 +275,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				51501CAC34562C296B4C3FED /* EndpointTests.swift in Sources */,
 				8377E13D8D817D3F914F7CB3 /* LibFDPTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -286,6 +293,7 @@
 				D703E87F157287BD8EF57C87 /* InspectorView.swift in Sources */,
 				D9EA41C54603A4C7EE3C853E /* LibFDP.swift in Sources */,
 				2F1045CBE78391E5FB68A574 /* MetaCatView.swift in Sources */,
+				6BCB1134A66E5878B4CD397D /* RemoteAddress.swift in Sources */,
 				D778FA8EEE4BF6EDD002A465 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

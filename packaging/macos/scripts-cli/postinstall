@@ -6,56 +6,71 @@
 # straight into /usr/local: Installer applies the payload's ownership and
 # permissions to directories that already exist, which would make
 # /usr/local/bin and share root-owned and break Homebrew on Intel Macs.  This
-# script copies the files (bin/fdp-* are symlinks into
+# script moves the files (bin/fdp-* are symlinks into
 # /Applications/FDP Browser.app/Contents/Helpers) into $3/usr/local, creating
-# only missing directories, replaces the files of a previous installation,
-# writes the manifest read by uninstall.sh and removes the staging copy.
+# only missing directories, and removes the emptied staging directory.
+# fdp-uninstall stays in the install location.
+#
+# It runs as root, but directories below /usr/local may belong to an ordinary
+# user (Homebrew), who could replace any name in them at any time.  Therefore:
+#   - nothing found there decides what is written or deleted: the list of
+#     files is the staged payload, which only root can change;
+#   - a directory is entered one component at a time, never through a symbolic
+#     link, and checked afterwards; the work is done relative to it;
+#   - files are put in place with rename(2) (mv -h), which replaces a link
+#     instead of writing through it.
 #
 # Installer runs it as root: $1 package path, $2 install location, $3 target
 # volume ("/").  It can be tested with a scratch directory as $3.
 set -eu
 umask 022
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
 
 STAGE="${2%/}/usr-local"
-VOL="${3%/}"
-DEST="$VOL/usr/local"
-SHARE="$DEST/share/fdp"
-MANIFEST="$SHARE/install-manifest.txt"
-VERSION="@VERSION@"
+VOL="$(cd -P "${3%/}/" && /bin/pwd -P)"
+[ "$VOL" != / ] || VOL=""
 
 [ -d "$STAGE" ] || { echo "FDP Browser postinstall: $STAGE missing" >&2; exit 1; }
+STAGE="$(cd -P "$STAGE" && /bin/pwd -P)"
 
-# Files of the previous installation.
-if [ -f "$MANIFEST" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in
-      "$DEST"/*) if [ -f "$line" ] || [ -L "$line" ]; then rm -f "$line"; fi ;;
-    esac
-  done <"$MANIFEST"
-fi
+warn() { echo "FDP Browser postinstall: $*" >&2; }
 
-list="$(mktemp "${TMPDIR:-/tmp}/fdp-postinstall.XXXXXX")"
-trap 'rm -f "$list"' EXIT
-(cd "$STAGE" && find . \( -type f -o -type l \) | LC_ALL=C sort) |
+# enter DIR [create]: cd to $VOL/DIR (DIR relative).  Fails at a symbolic link.
+enter() {
+  local want="$VOL" c rest="$1/"
+  cd -P "$VOL/" || return 1
+  while [ -n "$rest" ]; do
+    c="${rest%%/*}"; rest="${rest#*/}"
+    case "$c" in ''|.|..) return 1 ;; esac
+    want="$want/$c"
+    if [ -L "./$c" ]; then warn "$want is a symbolic link, not followed"; return 1; fi
+    if [ ! -d "./$c" ]; then
+      [ "${2:-}" = create ] || return 1
+      mkdir "./$c" || return 1
+    fi
+    cd -P "./$c" || return 1
+    # The real directory, in case it was swapped since the test above.
+    [ "$(/bin/pwd -P)" = "$want" ] || { warn "$want changed while installing"; return 1; }
+  done
+}
+
+# Files of earlier versions that are no longer installed there.  Their
+# manifest is not read: whoever owns share could have written it.
+(enter usr/local/share/fdp 2>/dev/null && rm -f ./install-manifest.txt) || true
+(enter usr/local/bin 2>/dev/null && rm -f ./fdp-uninstall) || true
+
+skipped=0
 while IFS= read -r rel; do
   rel="${rel#./}"
-  dst="$DEST/$rel"
-  dir="$(dirname "$dst")"
-  [ -d "$dir" ] || mkdir -p "$dir"
-  rm -f "$dst"
-  cp -Pp "$STAGE/$rel" "$dst"
-  printf '%s\n' "$dst" >>"$list"
-done
+  name="${rel##*/}"
+  if ! (enter "usr/local/${rel%/*}" create && mv -fh "$STAGE/$rel" "./$name"); then
+    warn "/usr/local/$rel not installed"
+    skipped=$((skipped + 1))
+  fi
+done < <(cd "$STAGE" && find . \( -type f -o -type l \) | LC_ALL=C sort)
+[ "$skipped" -eq 0 ] || warn "$skipped file(s) skipped (left in $STAGE); the application itself is not affected"
 
-mkdir -p "$SHARE"
-{
-  printf '# FDP Browser install manifest (%s, installer package)\n' "$VERSION"
-  printf 'app=%s/Applications/FDP Browser.app\n' "$VOL"
-  cat "$list"
-  printf '%s\n' "$MANIFEST"
-} >"$MANIFEST"
-chmod 0644 "$MANIFEST"
-
-rm -rf "$STAGE"
-rmdir "${2%/}" 2>/dev/null || true
+# Only empty directories are left, unless files were skipped.
+find "$STAGE" -depth -type d -empty -delete
 exit 0

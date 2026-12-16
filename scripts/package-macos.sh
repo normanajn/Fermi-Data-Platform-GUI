@@ -18,9 +18,9 @@
 #
 # Installer package: two components (pkgbuild) combined by productbuild
 # (packaging/macos/distribution.xml.in).  The app goes to /Applications; the
-# CLI component stages symlinks /usr/local/bin/fdp-* -> the app's Helpers,
-# fdp-uninstall, man pages and an example fdp.yaml, which its postinstall
-# copies into /usr/local.
+# CLI component stages symlinks /usr/local/bin/fdp-* -> the app's Helpers, man
+# pages and an example fdp.yaml, which its postinstall moves into /usr/local;
+# fdp-uninstall stays in /Library/Application Support/FDP Browser.
 #
 # Signing: with a Developer ID identity (--identity / FDP_SIGN_IDENTITY) every
 # Mach-O is signed inside-out with the hardened runtime and a secure
@@ -47,7 +47,7 @@ Usage: scripts/package-macos.sh [options]
 
 Create in the output directory (default dist/):
   FDP-Browser-VERSION-macos-ARCH.pkg   installer: FDP Browser.app in /Applications,
-                                       fdp-* links, fdp-uninstall and man pages in /usr/local
+                                       fdp-* links and man pages in /usr/local
   FDP-Browser-VERSION-macos-ARCH.dmg   the app plus an /Applications link
   FDP-Browser-VERSION-macos-ARCH.zip   the app (ditto)
   SHA256SUMS                           checksums of the above
@@ -367,9 +367,18 @@ if [ "$DO_PKG" -eq 1 ]; then
     install -m 0644 "$TOOLS/completions/bash/fdp" "$PKGW/cli-root/usr-local/share/bash-completion/completions/$t"
   done
   install -m 0644 "$TOOLS/config/fdp.yaml" "$PKGW/cli-root/usr-local/share/fdp/fdp.yaml"
-  install -m 0755 "$PKGRES/fdp-uninstall" "$PKGW/cli-root/usr-local/bin/fdp-uninstall"
   install -m 0644 "$ROOT/man/man1/fdp-uninstall.1" "$PKGW/cli-root/usr-local/share/man/man1/fdp-uninstall.1"
-  sed "s/@VERSION@/$VERSION/g" "$PKGRES/scripts-cli/postinstall" >"$PKGW/scripts-cli/postinstall"
+  # fdp-uninstall stays next to the staging directory, where only root can
+  # change it, with the list of the files above built in.
+  (cd "$PKGW/cli-root/usr-local" && find . \( -type f -o -type l \) | sed 's#^\./##' | LC_ALL=C sort) >"$PKGW/files.txt"
+  ! grep -q "[^A-Za-z0-9._/-]" "$PKGW/files.txt" || die "unexpected characters in an installed file name"
+  awk -v list="$PKGW/files.txt" '
+    /^FILES=.@FILES@.$/ { printf "FILES=\047"; while ((getline f < list) > 0) print f; print "\047"; n++; next }
+    { print } END { exit n == 1 ? 0 : 1 }' "$PKGRES/fdp-uninstall" >"$PKGW/cli-root/fdp-uninstall" ||
+    die "fdp-uninstall: no @FILES@ placeholder"
+  chmod 0755 "$PKGW/cli-root/fdp-uninstall"
+  bash -n "$PKGW/cli-root/fdp-uninstall"
+  cp "$PKGRES/scripts-cli/postinstall" "$PKGW/scripts-cli/postinstall"
   chmod 0755 "$PKGW/scripts-cli/postinstall"
   run pkgbuild --quiet --root "$PKGW/cli-root" --scripts "$PKGW/scripts-cli" \
       --identifier "$BUNDLE_ID.cli" --version "$VERSION" \
