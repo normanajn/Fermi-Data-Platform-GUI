@@ -6,7 +6,7 @@ Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 
 | Check | Result |
 |---|---|
-| `tests/test_installer.py` (5; ctest `macos-installer-tests`): forged manifest, directory and file links below `/usr/local`, tools installed by hand, install/upgrade/uninstall in a scratch volume; 4 failed on the old scripts | pass |
+| `tests/test_installer.py` (5; ctest `macos-installer-tests`): forged manifest, directory and file links below `/usr/local`, tools installed by hand, install/upgrade/uninstall in a scratch volume; on the old scripts 4 failed, 2 of them only for lack of the new script layout | pass |
 | `EndpointTests` with two mock servers: delete, download, upload, new folder, open, up, back, refresh, Copy URL, declare; the configured server gets no request. The first 5 tests all failed on the old code | pass (XCTest 25/25) |
 | fdp-qt with libfdp 0.20.0: QtTest | pass |
 | `package-macos.sh --build --formats pkg` (ad-hoc): uninstaller root-owned with the built-in list; its postinstall run on a scratch volume; `fdp-uninstall --dry-run` on a Mac with an older version | pass |
