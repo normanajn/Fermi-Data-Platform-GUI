@@ -24,8 +24,10 @@ for the app version compares with `VERSION` instead of libfdp's version.
 
 ## Open items
 
-1. CI cannot read the private submodule until the secret `FDP_TOOLS_TOKEN` is set
-   or Fermi-Data-Platform-Tools is public.
+1. The Linux and Windows CI jobs cannot read the private submodule until the secret
+   `FDP_TOOLS_TOKEN` is set or Fermi-Data-Platform-Tools is public.  The macOS job
+   runs on a self-hosted runner (MAC-140784, `~/actions-runner-fdp-gui`); remove
+   that runner before this repository is made public.
 2. 0.20.0 has not been signed with the Developer ID or notarized; the published
    0.10.0 packages (release of the Tools repository) still have the old installer.
 3. Windows has not been built from this repository (`bootstrap.ps1`).

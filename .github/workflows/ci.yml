@@ -27,15 +27,27 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
 
+  # Self-hosted: the maintainer's Mac (Xcode, Homebrew dependencies, Qt in
+  # ~/Qt), running as that user.  ONLY while this repository is private: on a
+  # public one a pull request could run anything there.
   macos:
-    runs-on: macos-15
+    if: github.event.repository.private
+    runs-on: [self-hosted, macOS, ARM64, fdp]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
-          token: ${{ secrets.FDP_TOOLS_TOKEN || github.token }}
-      - name: Bootstrap, build
-        run: ./bootstrap.sh --install-deps --no-xrootd --no-qt
+          persist-credentials: false
+      - name: libfdp (private repository, with this Mac's SSH key)
+        run: |
+          git -c url."git@github.com:".insteadOf="https://github.com/" \
+              submodule update --init --force extern/fdp-tools
+        env:
+          GIT_SSH_COMMAND: ssh -o BatchMode=yes
+      - name: Bootstrap, build, test (fdp-qt, installer scripts)
+        run: ./bootstrap.sh --no-xrootd --qt-prefix "$HOME/Qt/6.11.3/macos"
+        env:
+          QT_QPA_PLATFORM: offscreen
       - name: FDP Browser
         run: |
           cd src/swift && xcodegen generate
