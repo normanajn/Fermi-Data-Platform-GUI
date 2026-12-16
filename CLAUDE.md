@@ -29,6 +29,9 @@ Windows 11: `powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -InstallDeps
 - `src/swift`: XcodeGen project (edit `project.yml`, then `xcodegen generate`);
   libfdp through the C ABI; `Task.detached` + `MainActor`.
 - Both set htgettoken to `--headless` and show the device URL.
+- A remote location in FDP Browser is `FDPEntry.location` / `RemoteAddress.text` (a URL on
+  another server than the configured one), never `FDPEntry.path` (G5).
+- `packaging/macos`: scripts run as root; never act on anything read from `/usr/local` (G6).
 - Library changes go into the Tools repository first (own PR), then move the pin.
 - `VERSION` is the GUI version; libfdp reports its own.
 
@@ -40,7 +43,7 @@ Same file and precedence as the tools: `extern/fdp-tools/CLAUDE.md` section 4.
 ## 5. Testing
 
 ```sh
-ctest --test-dir build --output-on-failure        # QtTest (offscreen, mock dCache)
+ctest --test-dir build --output-on-failure        # QtTest (offscreen, mock dCache); macOS: installer scripts
 cd src/swift && xcodegen generate && xcodebuild -project FDPBrowser.xcodeproj -scheme FDPBrowser \
     -derivedDataPath ../../build/xcode FDP_BUILD_DIR=$PWD/../../build test
 ```
