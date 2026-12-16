@@ -1,18 +1,25 @@
-.TH FDP-UNINSTALL 1 "2026-10-14" "fdp-tools 0.9.0" "Fermi Data Platform Tools"
+.TH FDP-UNINSTALL 1 "2026-12-16" "fdp-gui 0.20.0" "Fermi Data Platform GUI"
 .SH NAME
 fdp-uninstall \- remove FDP Browser and the command-line tools installed by the macOS package
 .SH SYNOPSIS
-.B sudo fdp-uninstall
+.B sudo """/Library/Application Support/FDP Browser/fdp\-uninstall"""
 [\fB\-n\fP] [\fB\-\-purge\fP] [\fB\-\-keep\-app\fP]
 .SH DESCRIPTION
 Removes what the installer package
-\fBFDP\-Browser\-VERSION\-macos\-ARCH.pkg\fP installed: every file listed in
-\fB/usr/local/share/fdp/install\-manifest.txt\fP (the \fB/usr/local/bin/fdp\-*\fP
-links, this script, the man pages, \fBshare/fdp\fP), the application recorded
-there (normally \fB/Applications/FDP Browser.app\fP), and the installer
-receipts \fBio.github.normanajn.fdpbrowser.app\fP and \fB.cli\fP
-(\fBpkgutil \-\-forget\fP).  Directories under \fB/usr/local\fP are left in
-place, except an empty \fBshare/fdp\fP.
+\fBFDP\-Browser\-VERSION\-macos\-ARCH.pkg\fP installed: the
+\fB/usr/local/bin/fdp\-*\fP links (tools installed from source are kept), man
+pages, completion and \fBshare/fdp\fP under \fB/usr/local\fP, the application
+\fB/Applications/FDP Browser.app\fP, the installer receipts
+\fBio.github.normanajn.fdpbrowser.app\fP and \fB.cli\fP
+(\fBpkgutil \-\-forget\fP), and itself.  The list of files is part of the
+script.  Directories under \fB/usr/local\fP are left in place, except an empty
+\fBshare/fdp\fP; directories that are symbolic links are not entered.
+.PP
+Up to version 0.19.0 the script was \fB/usr/local/bin/fdp\-uninstall\fP and
+read its list from \fB/usr/local/share/fdp/install\-manifest.txt\fP.  Do not run
+it with \fBsudo\fP where another account can write to \fB/usr/local\fP (for
+example the owner of a Homebrew installation): install the current package,
+which replaces it, and use the new one.
 .PP
 User data is kept: \fB~/.config/fdp\fP (configuration), \fB~/.fdp\fP (MetaCat
 and Globus tokens), \fB~/.cache/fdp\fP (hashed CA directory).  Bearer tokens
@@ -29,7 +36,7 @@ Print the commands; does not need root.
 .TP
 .B \-\-purge
 Also delete \fB~/.config/fdp\fP, \fB~/.fdp\fP and \fB~/.cache/fdp\fP of the
-invoking user (\fB$SUDO_USER\fP).
+invoking user (\fB$SUDO_USER\fP), with that user's permissions.
 .TP
 .B \-\-keep\-app
 Remove only the command-line tools and receipts, not the application.
@@ -40,9 +47,10 @@ Usage.
 0 on success, 1 when not run as root, 2 on usage errors.
 .SH EXAMPLES
 .nf
-fdp\-uninstall \-\-dry\-run
-sudo fdp\-uninstall
-sudo fdp\-uninstall \-\-purge
+cd "/Library/Application Support/FDP Browser"
+\&./fdp\-uninstall \-\-dry\-run
+sudo ./fdp\-uninstall
+sudo ./fdp\-uninstall \-\-purge
 .fi
 .SH SEE ALSO
 .BR package-macos (1),

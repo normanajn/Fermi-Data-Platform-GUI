@@ -125,12 +125,14 @@ What goes into `FDP Browser.app`:
 
 The installer package has two choices: the application (`/Applications`) and
 the command-line tools (`/usr/local/bin/fdp-*` symlinks into the app,
-`fdp-uninstall`, man pages, `/usr/local/share/fdp/fdp.yaml`):
+man pages, completion, `/usr/local/share/fdp/fdp.yaml`).  `fdp-uninstall` is in
+`/Library/Application Support/FDP Browser`, where only root can change it:
 
 ```sh
 sudo installer -pkg dist/FDP-Browser-0.19.0-macos-arm64.pkg -target /    # or double-click it
 fdp-diag                                      # htgettoken: /Applications/FDP Browser.app/Contents/Helpers/htgettoken
-sudo fdp-uninstall                            # removes app, links, man pages, receipts (--purge: also ~/.config/fdp)
+# removes app, links, man pages, receipts (--purge: also ~/.config/fdp)
+sudo "/Library/Application Support/FDP Browser/fdp-uninstall"
 ```
 
 The disk image is the drag-to-Applications alternative (app only).

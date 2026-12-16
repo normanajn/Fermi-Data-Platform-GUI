@@ -1,12 +1,26 @@
 #!/bin/bash
 # fdp-uninstall - remove FDP Browser installed from the macOS installer
-# package: the application, the /usr/local files listed in the install
-# manifest (including this script) and the installer receipts.  See
-# fdp-uninstall(1).  User data (~/.config/fdp, ~/.fdp, ~/.cache/fdp) is kept
-# unless --purge is given; cached tokens in /tmp expire by themselves.
+# package: the application, the files the package put into /usr/local, the
+# installer receipts and this script.  See fdp-uninstall(1).  User data
+# (~/.config/fdp, ~/.fdp, ~/.cache/fdp) is kept unless --purge is given;
+# cached tokens in /tmp expire by themselves.
 #
-#     sudo fdp-uninstall [--dry-run] [--purge] [--keep-app]
+#     sudo "/Library/Application Support/FDP Browser/fdp-uninstall" [--dry-run] [--purge] [--keep-app]
+#
+# Runs as root, while /usr/local may belong to an ordinary user (Homebrew):
+# what is removed is fixed in this script, which lives in a directory only
+# root can write, and no symbolic link is followed on the way (see
+# scripts-cli/postinstall).
 set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+VOL=""
+APP_NAME="FDP Browser.app"
+BUNDLE_ID="io.github.normanajn.fdpbrowser"
+SUPPORT="Library/Application Support/FDP Browser"
+# Relative to /usr/local; filled in by scripts/package-macos.sh.
+FILES='@FILES@'
 
 DRY=0; PURGE=0; KEEP_APP=0
 for a in "$@"; do
@@ -19,33 +33,95 @@ for a in "$@"; do
   esac
 done
 
-run() { if [ "$DRY" -eq 1 ]; then printf '+ %s\n' "$*"; else "$@"; fi; }
-
-MANIFEST=/usr/local/share/fdp/install-manifest.txt
-APP="/Applications/FDP Browser.app"
-if [ "$DRY" -eq 0 ] && [ "$(id -u)" -ne 0 ]; then
-  echo "fdp-uninstall: run as root (sudo $0)" >&2
+case "$FILES" in
+  @*) echo "fdp-uninstall: template without file list; use the one from the package" >&2; exit 1 ;;
+esac
+# VOL is only set by the tests.
+if [ "$DRY" -eq 0 ] && [ -z "$VOL" ] && [ "$(id -u)" -ne 0 ]; then
+  echo "fdp-uninstall: run as root (sudo \"$0\")" >&2
   exit 1
 fi
 
-if [ -f "$MANIFEST" ]; then
-  APP="$(sed -n 's/^app=//p' "$MANIFEST" | head -1)"
-  APP="${APP:-/Applications/FDP Browser.app}"
-  while IFS= read -r f || [ -n "$f" ]; do
-    case "$f" in
-      /usr/local/*) if [ -f "$f" ] || [ -L "$f" ]; then run rm -f "$f"; fi ;;
+warn() { echo "fdp-uninstall: $*" >&2; }
+
+# enter DIR: cd to $VOL/DIR without following symbolic links.
+enter() {
+  local want="$VOL" c rest="$1/"
+  cd -P "$VOL/" || return 1
+  while [ -n "$rest" ]; do
+    c="${rest%%/*}"; rest="${rest#*/}"
+    case "$c" in ''|.|..) return 1 ;; esac
+    want="$want/$c"
+    if [ -L "./$c" ]; then warn "$want is a symbolic link, not followed"; return 1; fi
+    [ -d "./$c" ] || return 1
+    cd -P "./$c" || return 1
+    [ "$(/bin/pwd -P)" = "$want" ] || { warn "$want changed meanwhile"; return 1; }
+  done
+}
+
+# remove DIR NAME: the entry of the current directory DIR itself, never what
+# it points to.
+remove() {
+  if [ "$DRY" -eq 1 ]; then printf '+ rm -f %s\n' "$VOL/$1/$2"; else rm -f "./$2"; fi
+}
+
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  dir="usr/local/${rel%/*}"; name="${rel##*/}"
+  (
+    enter "$dir" || exit 0
+    [ -f "./$name" ] || [ -L "./$name" ] || exit 0
+    case "$rel" in
+      bin/*)   # only our links: the tools may also have been installed from source
+        case "$(readlink "./$name" || true)" in
+          "/Applications/$APP_NAME/"*) ;;
+          *) exit 0 ;;
+        esac ;;
     esac
-  done < <(grep -v '^#' "$MANIFEST" | grep -v '^app=')
-  [ "$DRY" -eq 1 ] || rmdir /usr/local/share/fdp 2>/dev/null || true
+    remove "$dir" "$name"
+  )
+done <<<"$FILES"
+if [ "$DRY" -eq 0 ]; then
+  (enter usr/local/share 2>/dev/null && [ ! -L ./fdp ] && rmdir ./fdp 2>/dev/null) || true
 fi
-if [ "$KEEP_APP" -eq 0 ] && [ -d "$APP" ]; then
-  run rm -rf "$APP"
+
+if [ "$KEEP_APP" -eq 0 ]; then
+  (
+    enter Applications || exit 0
+    [ -d "./$APP_NAME" ] && [ ! -L "./$APP_NAME" ] || exit 0
+    id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "./$APP_NAME/Contents/Info.plist" 2>/dev/null || true)"
+    if [ "$id" != "$BUNDLE_ID" ]; then
+      warn "$VOL/Applications/$APP_NAME is not FDP Browser (bundle identifier '$id'), kept"
+    elif [ "$DRY" -eq 1 ]; then
+      printf '+ rm -rf %s\n' "$VOL/Applications/$APP_NAME"
+    else
+      rm -rf "./$APP_NAME"
+    fi
+  )
 fi
-for id in io.github.normanajn.fdpbrowser.app io.github.normanajn.fdpbrowser.cli; do
-  if pkgutil --pkg-info "$id" >/dev/null 2>&1; then run pkgutil --forget "$id" >/dev/null; fi
-done
+
 if [ "$PURGE" -eq 1 ]; then
-  home="$(eval echo "~${SUDO_USER:-$USER}")"
-  run rm -rf "$home/.config/fdp" "$home/.fdp" "$home/.cache/fdp"
+  # As the user: their home may contain links to anywhere.
+  user="${SUDO_USER:-}"
+  if [ -z "$user" ] || [ "$user" = root ]; then
+    warn "--purge: no invoking user (use sudo); remove ~/.config/fdp, ~/.fdp and ~/.cache/fdp yourself"
+  elif [ "$DRY" -eq 1 ]; then
+    printf '+ (as %s) rm -rf ~/.config/fdp ~/.fdp ~/.cache/fdp\n' "$user"
+  else
+    sudo -H -u "$user" /bin/sh -c 'rm -rf "$HOME/.config/fdp" "$HOME/.fdp" "$HOME/.cache/fdp"'
+  fi
 fi
+
+if [ -z "$VOL" ]; then
+  for id in "$BUNDLE_ID.app" "$BUNDLE_ID.cli"; do
+    pkgutil --pkg-info "$id" >/dev/null 2>&1 || continue
+    if [ "$DRY" -eq 1 ]; then printf '+ pkgutil --forget %s\n' "$id"; else pkgutil --forget "$id" >/dev/null; fi
+  done
+fi
+(
+  enter "$SUPPORT" 2>/dev/null || exit 0
+  [ -f ./fdp-uninstall ] || exit 0
+  remove "$SUPPORT" fdp-uninstall
+  [ "$DRY" -eq 1 ] || { cd .. && rmdir "./FDP Browser" 2>/dev/null; } || true
+)
 echo "FDP Browser removed$([ "$DRY" -eq 0 ] || printf ' (dry run)')"

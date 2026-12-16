@@ -44,12 +44,14 @@ and writes to the output directory:
 installer (\fBproductbuild\fP) with two choices: the application, installed
 in \fB/Applications\fP, and the command-line tools: symbolic links
 \fB/usr/local/bin/fdp\-*\fP into the application's \fBContents/Helpers\fP,
-\fBfdp\-uninstall\fP(1), the man pages and \fB/usr/local/share/fdp/fdp.yaml\fP
+the man pages and \fB/usr/local/share/fdp/fdp.yaml\fP
 (example configuration).  The CLI payload is staged in
-\fB/Library/Application Support/FDP Browser\fP and copied into
+\fB/Library/Application Support/FDP Browser\fP and moved into
 \fB/usr/local\fP by its postinstall script, so existing directories keep
-their ownership; the list of installed files goes to
-\fB/usr/local/share/fdp/install\-manifest.txt\fP.
+their ownership; directories that are symbolic links are skipped with a
+message in \fB/var/log/install.log\fP.
+\fBfdp\-uninstall\fP(1) stays in the former directory, with the list of
+installed files built in.
 .TP
 .B FDP\-Browser\-VERSION\-macos\-ARCH.dmg
 compressed disk image with the app and an \fB/Applications\fP link
