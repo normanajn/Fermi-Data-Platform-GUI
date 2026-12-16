@@ -15,7 +15,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     QApplication::setApplicationName("fdp-qt");
     QApplication::setOrganizationName("Fermilab");
-    QApplication::setApplicationVersion(fdp::version());
+    QApplication::setApplicationVersion(FDP_GUI_VERSION);   // VERSION; libfdp has its own
     {
         QIcon icon;   // :/icons from data/icon/fdp-v2.icns (window / task-bar icon on Linux and Windows)
         for (int px : {16, 32, 128, 256, 512}) icon.addFile(QString(":/icons/fdp-%1.png").arg(px), QSize(px, px));

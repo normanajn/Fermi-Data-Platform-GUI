@@ -39,6 +39,7 @@ APP_NAME="FDP Browser"
 BUNDLE_ID="io.github.normanajn.fdpbrowser"
 ROOT="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d ' \r\n' <"$ROOT/VERSION")"
+TOOLS="$ROOT/extern/fdp-tools"   # submodule: CLIs, their man pages, completions, fdp.yaml
 
 usage() {
   cat <<'EOF'
@@ -176,10 +177,11 @@ notarize() { # FILE
 }
 
 # -------------------------------------------------------------------- build
+[ -f "$TOOLS/VERSION" ] || die "$TOOLS is empty; run: git submodule update --init"
 if [ "$BUILD" -eq 1 ]; then
   log "building libfdp and the fdp-* tools (CMake Release) in $CMAKE_BUILD"
   cmake -S "$ROOT" -B "$CMAKE_BUILD" -DCMAKE_BUILD_TYPE=Release -DFDP_BUILD_TESTS=OFF \
-        -DFDP_BUILD_QT=OFF -DFDP_BUILD_PYTHON=OFF -DFDP_BUILD_CLI=ON >/dev/null
+        -DFDP_GUI_BUILD_QT=OFF -DFDP_BUILD_PYTHON=OFF -DFDP_BUILD_CLI=ON >/dev/null
   cmake --build "$CMAKE_BUILD" -j "$(sysctl -n hw.ncpu)" >/dev/null
 
   log "building $APP_NAME.app (Xcode Release)"
@@ -354,17 +356,17 @@ if [ "$DO_PKG" -eq 1 ]; then
 
   for t in $CLI_TOOLS; do
     ln -s "/Applications/$APP_NAME.app/Contents/Helpers/$t" "$PKGW/cli-root/usr-local/bin/$t"
-    install -m 0644 "$ROOT/man/man1/$t.1" "$PKGW/cli-root/usr-local/share/man/man1/$t.1"
+    install -m 0644 "$TOOLS/man/man1/$t.1" "$PKGW/cli-root/usr-local/share/man/man1/$t.1"
   done
   install -m 0644 "$ROOT/man/man1/fdp-browser.1" "$PKGW/cli-root/usr-local/share/man/man1/fdp-browser.1"
   mkdir -p "$PKGW/cli-root/usr-local/share/man/man7" "$PKGW/cli-root/usr-local/share/zsh/site-functions" \
            "$PKGW/cli-root/usr-local/share/bash-completion/completions"
-  install -m 0644 "$ROOT/man/man7/fdp-completion.7" "$PKGW/cli-root/usr-local/share/man/man7/fdp-completion.7"
-  install -m 0644 "$ROOT/completions/zsh/_fdp" "$PKGW/cli-root/usr-local/share/zsh/site-functions/_fdp"
+  install -m 0644 "$TOOLS/man/man7/fdp-completion.7" "$PKGW/cli-root/usr-local/share/man/man7/fdp-completion.7"
+  install -m 0644 "$TOOLS/completions/zsh/_fdp" "$PKGW/cli-root/usr-local/share/zsh/site-functions/_fdp"
   for t in $CLI_TOOLS; do
-    install -m 0644 "$ROOT/completions/bash/fdp" "$PKGW/cli-root/usr-local/share/bash-completion/completions/$t"
+    install -m 0644 "$TOOLS/completions/bash/fdp" "$PKGW/cli-root/usr-local/share/bash-completion/completions/$t"
   done
-  install -m 0644 "$ROOT/config/fdp.yaml" "$PKGW/cli-root/usr-local/share/fdp/fdp.yaml"
+  install -m 0644 "$TOOLS/config/fdp.yaml" "$PKGW/cli-root/usr-local/share/fdp/fdp.yaml"
   install -m 0755 "$PKGRES/fdp-uninstall" "$PKGW/cli-root/usr-local/bin/fdp-uninstall"
   install -m 0644 "$ROOT/man/man1/fdp-uninstall.1" "$PKGW/cli-root/usr-local/share/man/man1/fdp-uninstall.1"
   sed "s/@VERSION@/$VERSION/g" "$PKGRES/scripts-cli/postinstall" >"$PKGW/scripts-cli/postinstall"

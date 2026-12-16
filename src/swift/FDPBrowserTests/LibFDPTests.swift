@@ -14,10 +14,15 @@ final class LibFDPTests: XCTestCase {
     }
 
     /// The About panel shows CFBundleShortVersionString; the build phase sets
-    /// it from VERSION, so it must equal libfdp's version (was stuck at 0.15.0).
-    func testAppVersionMatchesLibfdp() {
+    /// it from this repository's VERSION (libfdp has its own version).
+    func testAppVersionMatchesVersionFile() throws {
+        var root = URL(fileURLWithPath: #filePath)      // src/swift/FDPBrowserTests/<this file>
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let version = try String(contentsOf: root.appendingPathComponent("VERSION"), encoding: .utf8)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         let app = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        XCTAssertEqual(app, FDPClient.version)
+        XCTAssertEqual(app, version)
+        XCTAssertFalse(FDPClient.version.isEmpty)
     }
 
     func testConfigRoundTrip() throws {

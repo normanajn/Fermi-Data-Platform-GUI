@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 BUILD_DIR="${BUILD_DIR:-build}"
 CONFIG="${CONFIG:-Release}"
 if [[ ! -f $BUILD_DIR/CMakeCache.txt ]]; then
-    ./bootstrap.sh --build-dir "$BUILD_DIR" --no-tests
+    ./bootstrap.sh --no-qt --build-dir "$BUILD_DIR" --no-tests
 fi
 cmake --build "$BUILD_DIR" --target fdp -j "$(sysctl -n hw.ncpu)" >/dev/null
 command -v xcodegen >/dev/null || brew install xcodegen

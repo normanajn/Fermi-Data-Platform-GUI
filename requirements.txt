@@ -1,0 +1,2 @@
+# htgettoken obtains bearer tokens from vault (htvaultprod.fnal.gov).
+htgettoken>=2.0

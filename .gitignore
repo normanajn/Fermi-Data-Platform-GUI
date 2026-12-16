@@ -1,0 +1,14 @@
+build/
+build-*/
+venv/
+venv-*/
+.venv/
+__pycache__/
+*.pyc
+dist/
+.env
+.DS_Store
+aqtinstall.log
+DerivedData/
+# Xcode per-user state
+xcuserdata/

@@ -6,7 +6,7 @@ start\-fdp\-browser.sh \- build and launch the FDP Browser macOS app
 .B ./start\-fdp\-browser.sh
 [\fIlaunch arguments\fP]
 .SH DESCRIPTION
-macOS only. Runs \fB./bootstrap.sh \-\-no\-tests\fP if the CMake build
+macOS only. Runs \fB./bootstrap.sh \-\-no\-qt \-\-no\-tests\fP if the CMake build
 directory does not exist, builds the \fBfdp\fP library target, installs
 xcodegen with Homebrew if it is missing, regenerates
 \fBsrc/swift/FDPBrowser.xcodeproj\fP, and builds the app with xcodebuild into

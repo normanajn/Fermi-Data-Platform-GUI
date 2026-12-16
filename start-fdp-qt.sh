@@ -10,8 +10,8 @@ case "$(uname -s)" in
     *) EXE="$BUILD_DIR/src/cpp/qt/fdp-qt" ;;
 esac
 if [[ ! -x $EXE ]]; then
-    echo "==> fdp-qt not built yet; running bootstrap with --with-qt"
-    ./bootstrap.sh --with-qt --build-dir "$BUILD_DIR" --no-tests
+    echo "==> fdp-qt not built yet; running bootstrap"
+    ./bootstrap.sh --build-dir "$BUILD_DIR" --no-tests
 else
     cmake --build "$BUILD_DIR" -j "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" --target fdp-qt >/dev/null
 fi

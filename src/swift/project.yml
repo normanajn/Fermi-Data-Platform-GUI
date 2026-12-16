@@ -2,13 +2,14 @@
 # client for the Fermi Data Platform.
 #
 # libfdp is built by CMake (../../build by default, override with FDP_BUILD_DIR)
-# and reached from Swift through the C ABI (src/include/fdp/fdp_c.h) via the
+# from the submodule extern/fdp-tools (FDP_TOOLS_DIR) and reached from Swift
+# through the C ABI (src/include/fdp/fdp_c.h there) via the
 # bridging header.  A pre-build phase runs "cmake --build $FDP_BUILD_DIR
 # --target fdp", so C++ changes are picked up by every Xcode build (set
 # FDP_SKIP_CMAKE=YES to skip it); the tree must have been configured once.
 # A post-build phase copies libfdp into Contents/Frameworks.
 #
-#     cmake -S ../.. -B ../../build        # once
+#     cmake -S ../.. -B ../../build -DFDP_GUI_BUILD_QT=OFF   # once
 #     xcodegen generate
 #     xcodebuild -project FDPBrowser.xcodeproj -scheme FDPBrowser -configuration Release \
 #                -derivedDataPath ../../build/xcode build
@@ -37,7 +38,8 @@ settings:
     DEVELOPMENT_TEAM: ""
     ENABLE_HARDENED_RUNTIME: NO
     FDP_BUILD_DIR: "$(SRCROOT)/../../build"
-    HEADER_SEARCH_PATHS: ["$(SRCROOT)/../include"]
+    FDP_TOOLS_DIR: "$(SRCROOT)/../../extern/fdp-tools"
+    HEADER_SEARCH_PATHS: ["$(FDP_TOOLS_DIR)/src/include"]
     LIBRARY_SEARCH_PATHS: ["$(FDP_BUILD_DIR)"]
     OTHER_LDFLAGS: ["-lfdp"]
     LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks", "$(FDP_BUILD_DIR)"]
@@ -73,7 +75,7 @@ targets:
           - "$(DERIVED_FILE_DIR)/fdp_app_version.h"
         script: |
           set -e
-          # App version for the About panel: the repository's VERSION (as libfdp).
+          # App version for the About panel: this repository's VERSION (libfdp has its own).
           version="$(head -n 1 "${SRCROOT}/../../VERSION" | tr -d '[:space:]')"
           [ -n "$version" ] || { echo "error: ${SRCROOT}/../../VERSION is empty"; exit 1; }
           mkdir -p "${DERIVED_FILE_DIR}"

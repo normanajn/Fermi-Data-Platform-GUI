@@ -31,6 +31,7 @@ elseif(WIN32)
 endif()
 qt_add_executable(fdp-qt WIN32 MACOSX_BUNDLE main.cpp ${FDP_QT_PLATFORM_SOURCES})
 target_link_libraries(fdp-qt PRIVATE fdp_qt_lib)
+target_compile_definitions(fdp-qt PRIVATE FDP_GUI_VERSION="${PROJECT_VERSION}")
 qt_add_resources(fdp-qt "fdp_qt_icons" PREFIX "/"
     FILES icons/fdp-16.png icons/fdp-32.png icons/fdp-128.png icons/fdp-256.png icons/fdp-512.png)
 set_target_properties(fdp-qt PROPERTIES
@@ -68,14 +69,14 @@ if(WIN32)
     endforeach()
 endif()
 
-if(FDP_BUILD_TESTS)
+if(FDP_GUI_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test Network)   # Network: free ports for the mock server (tests only)
     add_executable(fdp-qt-tests test_qt.cpp)
     target_link_libraries(fdp-qt-tests PRIVATE fdp_qt_lib Qt6::Test Qt6::Network)
-    # The RemoteBrowser test runs the mock dCache (tests/python) when a Python is configured.
+    # The RemoteBrowser test runs the mock dCache of fdp-tools (tests/python) when a Python is configured.
     if(Python3_EXECUTABLE)
         target_compile_definitions(fdp-qt-tests PRIVATE FDP_TEST_PYTHON="${Python3_EXECUTABLE}"
-                                   FDP_TEST_MOCK_DCACHE="${PROJECT_SOURCE_DIR}/tests/python/mock_dcache.py")
+                                   FDP_TEST_MOCK_DCACHE="${FDP_TOOLS_DIR}/tests/python/mock_dcache.py")
     endif()
     add_test(NAME fdp-qt-tests COMMAND fdp-qt-tests -platform offscreen)
 endif()

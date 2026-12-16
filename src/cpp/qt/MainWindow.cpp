@@ -404,11 +404,12 @@ void MainWindow::about() {
     QMessageBox::about(this, tr("About FDP Transfer"),
                        tr("<h3>FDP Transfer %1</h3>"
                           "<p>File transfer and metadata browser for the Fermi Data Platform.</p>"
-                          "<p>libfdp %1 &middot; Qt %2 &middot; XRootD support: %3</p>"
-                          "<p>Storage: %4<br>MetaCat: %5</p>"
+                          "<p>libfdp %2 &middot; Qt %3 &middot; XRootD support: %4</p>"
+                          "<p>Storage: %5<br>MetaCat: %6</p>"
                           "<p>Dependencies: Qt6, libcurl, OpenSSL, Boost (JSON, PropertyTree), yaml-cpp, "
                           "XRootD client (optional), htgettoken.</p>")
-                           .arg(fdp::version(), qVersion(), fdp::xrootd_available() ? tr("yes") : tr("no"),
+                           .arg(QApplication::applicationVersion(), fdp::version(), qVersion(),
+                                fdp::xrootd_available() ? tr("yes") : tr("no"),
                                 QString::fromStdString(client_->config().webdav_url),
                                 QString::fromStdString(client_->config().metacat_url)));
 }

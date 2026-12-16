@@ -1,0 +1,3 @@
+[submodule "extern/fdp-tools"]
+	path = extern/fdp-tools
+	url = ../Fermi-Data-Platform-Tools.git
