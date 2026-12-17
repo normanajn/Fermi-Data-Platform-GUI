@@ -34,3 +34,8 @@ Documentation: [INSTALL](docs/INSTALL.md) · [USAGE](docs/USAGE.md) ·
 [STATUS](docs/STATUS.md) · [TEST MATRIX](docs/TEST_MATRIX.md) · man pages in
 `man/` (`man -M man fdp-qt`).  Tokens, roles and configuration keys are
 documented in the Tools repository.
+
+## License
+
+BSD 3-Clause, Copyright (c) 2026 Fermi National Accelerator Laboratory; see
+[COPYING](COPYING).
