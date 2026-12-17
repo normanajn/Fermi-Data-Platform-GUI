@@ -50,6 +50,8 @@ elseif(UNIX)
     set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
 
+install(FILES COPYING DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/fdp-gui)
+
 if(FDP_GUI_BUILD_TESTS)
     enable_testing()
     find_package(Python3 3.9 COMPONENTS Interpreter)   # mock dCache, installer tests
