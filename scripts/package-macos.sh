@@ -244,6 +244,8 @@ mkdir -p "$SAPP/Contents/Helpers"
 for t in $CLI_TOOLS; do cp "$CMAKE_BUILD/$t" "$SAPP/Contents/Helpers/$t"; done
 cp "$HTGETTOKEN" "$SAPP/Contents/Helpers/htgettoken"
 chmod 0755 "$SAPP/Contents/Helpers"/*
+mkdir -p "$SAPP/Contents/Resources"
+install -m 0644 "$ROOT/COPYING" "$SAPP/Contents/Resources/COPYING"
 codesign --remove-signature "$SAPP/Contents/MacOS/$APP_NAME" 2>/dev/null || true
 
 log "bundling libraries"
