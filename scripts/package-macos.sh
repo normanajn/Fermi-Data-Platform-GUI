@@ -192,7 +192,8 @@ if [ "$BUILD" -eq 1 ]; then
              MARKETING_VERSION="$VERSION" build -quiet
 
   log "building the htgettoken helper (PyInstaller one-file)"
-  "$PY" -c 'import htgettoken' 2>/dev/null || die "htgettoken is not installed in $PY (./bootstrap.sh)"
+  "$PY" -m pip show -q Fermi-Data-Platform-htgettoken 2>/dev/null ||
+    die "Fermi-Data-Platform-htgettoken is not installed in $PY (./bootstrap.sh)"
   "$PY" -m PyInstaller --version >/dev/null 2>&1 || "$PY" -m pip install -q -r "$ROOT/packaging/macos/requirements.txt"
   "$PY" -m PyInstaller --onefile --name htgettoken --noconfirm --log-level WARN \
         --collect-submodules gssapi \

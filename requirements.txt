@@ -1,2 +1,3 @@
 # htgettoken obtains bearer tokens from vault (htvaultprod.fnal.gov).
-htgettoken>=2.0
+# Not the distribution "htgettoken", which is the older upstream version.
+Fermi-Data-Platform-htgettoken>=2.8.0

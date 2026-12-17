@@ -1,16 +1,20 @@
 # Project status
 
-Last updated: 2026-12-16 (version 0.20.0: security fixes; 0.19.0: first version in this repository).
+Last updated: 2026-12-17 (version 0.20.1: libfdp 0.20.2; 0.20.0: security fixes; 0.19.0: first version in this repository).
 
 | Phase | Scope | State | Notes |
 |---|---|---|---|
-| S1 | Split from Fermi-Data-Platform-Tools (history, build, docs) | done | G1-G4; libfdp 0.20.0 pinned |
+| S1 | Split from Fermi-Data-Platform-Tools (history, build, docs) | done | G1-G4; libfdp 0.20.2 pinned |
 | P7 | Qt 6 GUI fdp-qt | done | live listing and MetaCat panel; QtTest suite |
 | P8 | SwiftUI app FDP Browser | done | live listing and inspector; XCTests |
 | P9 | Packaging | macOS done; Linux, Windows not started | self-contained app, pkg/dmg/zip; notarized builds made up to 0.10.0 |
 
 P-numbers are those of the original plan in the Tools repository.  Changes before
 0.19.0 are described in `extern/fdp-tools/docs/STATUS.md`.
+
+0.20.1: libfdp 0.20.2: fdp-qt reaches the FDP storage from Ubuntu (root CA, Tools
+D66).  The macOS packages contain Fermi-Data-Platform-htgettoken (2.8.0) instead of
+the upstream htgettoken 2.2.
 
 0.20.0: FDP Browser acts on the server it displays (#2, G5); macOS installer and
 uninstaller no longer trust files an ordinary user may replace (#1, G6).
@@ -24,10 +28,6 @@ for the app version compares with `VERSION` instead of libfdp's version.
 
 ## Open items
 
-1. CI cannot read the private submodule until the secret `FDP_TOOLS_TOKEN` is set
-   or Fermi-Data-Platform-Tools is public.
-2. 0.20.0 has not been signed with the Developer ID or notarized; the published
-   0.10.0 packages (release of the Tools repository) still have the old installer.
-3. Windows has not been built from this repository (`bootstrap.ps1`).
-4. Linux packages (RPM/tarball) and a Windows installer.
-5. macOS 14 compatibility of the packages needs dependencies built for 14.
+1. Windows has not been built from this repository (`bootstrap.ps1`).
+2. Linux packages (RPM/tarball) and a Windows installer.
+3. macOS 14 compatibility of the packages needs dependencies built for 14.
