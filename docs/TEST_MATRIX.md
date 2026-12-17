@@ -2,6 +2,14 @@
 
 Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 
+## 0.20.1: libfdp 0.20.2 (2026-12-17, macOS 26 arm64)
+
+| Check | Result |
+|---|---|
+| `./bootstrap.sh`: ctest 2/2 (QtTest, installer scripts); venv with Fermi-Data-Platform-htgettoken 2.8.0 | pass |
+| XCTest 25/25 | pass |
+| Linux, Windows | CI |
+
 ## 0.20.0: security fixes (2026-12-16, macOS 26 arm64)
 
 | Check | Result |

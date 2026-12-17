@@ -1,8 +1,7 @@
 name: ci
 
-# While Fermi-Data-Platform-Tools is private, GITHUB_TOKEN cannot read the
-# submodule: add a fine-grained token with read access to its contents as the
-# secret FDP_TOOLS_TOKEN.  Not needed once that repository is public.
+permissions:
+  contents: read
 
 on:
   push:
@@ -16,7 +15,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-          token: ${{ secrets.FDP_TOOLS_TOKEN || github.token }}
       - name: Dependencies
         run: |
           sudo apt-get update
@@ -33,7 +31,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-          token: ${{ secrets.FDP_TOOLS_TOKEN || github.token }}
       - name: Bootstrap, build
         run: ./bootstrap.sh --install-deps --no-xrootd --no-qt
       - name: FDP Browser
@@ -48,7 +45,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-          token: ${{ secrets.FDP_TOOLS_TOKEN || github.token }}
       - name: Bootstrap, build, test
         shell: pwsh
         run: ./bootstrap.ps1 -InstallDeps -Vcpkg C:/vcpkg
