@@ -110,7 +110,10 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write("transfer:\n  parallel: 6\n");
         }
-        fdp::Config cfg = fdp::Config::load(path, "/dev/null");
+        // An empty .env file: a named one must exist (there is no /dev/null on Windows).
+        const std::string env = (dir.path() + "/empty.env").toStdString();
+        QVERIFY(QFile(QString::fromStdString(env)).open(QIODevice::WriteOnly));
+        fdp::Config cfg = fdp::Config::load(path, env);
         cfg.set("endpoints.webdav", "https://override.example:2880");   // as if from FDP_ENDPOINTS_WEBDAV
         SettingsDialog dlg(cfg);
         QCOMPARE(dlg.savePath(), QString::fromStdString(path));
