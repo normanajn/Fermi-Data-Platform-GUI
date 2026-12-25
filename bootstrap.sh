@@ -77,7 +77,7 @@ install_deps() {
             elif command -v apt-get >/dev/null; then
                 local pkgs=(g++ cmake make libcurl4-openssl-dev libssl-dev libboost-all-dev libyaml-cpp-dev
                             python3-dev python3-venv libkrb5-dev git)
-                [[ $XROOTD == ON ]] && pkgs+=(xrootd-client-devel libxrootd-client-dev)
+                [[ $XROOTD == ON ]] && pkgs+=(libxrootd-client-dev)
                 [[ $WITH_QT == ON ]] && pkgs+=(qt6-base-dev)
                 sudo apt-get update && sudo apt-get install -y "${pkgs[@]}" || {
                     echo "note: some packages (xrootd) may not exist on this distribution; rerun with --no-xrootd" >&2; exit 1; }
