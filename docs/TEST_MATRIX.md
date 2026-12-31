@@ -2,6 +2,21 @@
 
 Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 
+## PyPI packaging, branch feature/pypi (2026-12-31, macOS 26 arm64)
+
+| Check | Result |
+|---|---|
+| `python -m build --wheel` (scikit-build-core, Qt 6.8.3 from aqt, vcpkg arm64-osx-wheel): `py3-none-macosx_14_0_arm64`, 3.2 MB (fdp-qt + libfdp) | pass, after removing AGL from Qt 6.8's FindWrapOpenGL (G9) |
+| `delocate-wheel`: libfdp rewritten to `@loader_path/../lib`, Qt `@rpath` references left for PySide6 | pass |
+| `twine check --strict` wheel and sdist | pass |
+| `test_wheel.py` in a clean venv (Python 3.12) with PySide6-Essentials **6.12.1**: dependencies, linkage, `--version`, main window offscreen 1400x900, launcher tests | pass |
+| same with PySide6-Essentials **6.8.3** (lowest allowed) | pass |
+| Qt platform plugins found in `PySide6/Qt/plugins` without `QT_PLUGIN_PATH` (`QT_DEBUG_PLUGINS`) | pass |
+| Normal CMake build with Qt 6.11.3: ctest 3/3 (QtTest, installer, `wheel-launcher-tests`); `.app` bundle and install layout unchanged | pass |
+| cibuildwheel Linux aarch64 in Docker | **not run**: dnf in the container rejects the intercepted TLS certificate of the AlmaLinux mirror |
+| Linux x86_64 / aarch64 wheels, sdist build on Ubuntu, TestPyPI install test | CI (not yet run) |
+| fdp-qt from the wheel on a real display (cocoa, xcb/wayland) and a token login | **not run** |
+
 ## 0.20.1: libfdp 0.20.2 (2026-12-17, macOS 26 arm64)
 
 | Check | Result |

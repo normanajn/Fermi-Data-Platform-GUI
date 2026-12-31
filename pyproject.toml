@@ -1,0 +1,109 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "Fermi-Data-Platform-GUI"
+dynamic = ["version"]
+description = "fdp-qt: Qt 6 file browser, transfer queue and MetaCat metadata browser for the Fermi Data Platform"
+readme = "packaging/pypi/README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Andrew Norman", email = "anorman@fnal.gov" }]
+keywords = ["Fermilab", "dCache", "WebDAV", "MetaCat", "Qt", "htgettoken"]
+# Qt 6 comes from PySide6-Essentials (docs/DECISIONS.md G7): fdp-qt is built
+# against Qt 6.8 and runs with every later 6.x.  Keep the bound in step with
+# PYSIDE_REQUIREMENT in src/fdp_gui/_launcher.py and QT_VERSION in
+# packaging/pypi/build-deps.sh.
+dependencies = [
+    "Fermi-Data-Platform-htgettoken>=2.8.0",
+    "PySide6-Essentials>=6.8,<7",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Environment :: MacOS X",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: System :: Archiving",
+]
+
+[project.optional-dependencies]
+# The fdp-* commands and the fdptools Python API.
+tools = ["Fermi-Data-Platform-Tools>=0.20.2"]
+test = ["pytest>=7"]
+
+[project.scripts]
+fdp-qt = "fdp_gui._launcher:main"
+
+[project.urls]
+Homepage = "https://fdp.andrewnorman.org"
+Source = "https://github.com/normanajn/Fermi-Data-Platform-GUI"
+Issues = "https://github.com/normanajn/Fermi-Data-Platform-GUI/issues"
+Documentation = "https://github.com/normanajn/Fermi-Data-Platform-GUI/blob/main/docs/USAGE.md"
+
+[tool.scikit-build]
+cmake.build-type = "Release"
+cmake.version = ">=3.20"
+wheel.packages = ["src/fdp_gui"]
+wheel.license-files = ["COPYING"]
+# fdp-qt does not use Python's ABI: one py3-none-<platform> wheel per platform.
+wheel.py-api = "py3"
+# The source distribution builds libfdp (submodule) and fdp-qt; it needs Qt 6.8+
+# development files and the libfdp dependencies (docs/PYPI.md).
+sdist.exclude = [
+    "/.github", "/.gitignore", "/.gitmodules", "/CLAUDE.md", "/dist", "/venv", "/build",
+    "/src/swift", "/packaging/macos", "/scripts", "/docs/images",
+    "/docs/STATUS.md", "/docs/TEST_*.md", "/data/icon/fdp-v2.ico", "/data/icon/fdp.png",
+    "/start-fdp-browser.sh", "/stop-fdp-browser.sh",
+    "/extern/fdp-tools/.github", "/extern/fdp-tools/CLAUDE.md", "/extern/fdp-tools/core",
+    "/extern/fdp-tools/data", "/extern/fdp-tools/infra", "/extern/fdp-tools/web",
+    "/extern/fdp-tools/docs", "/extern/fdp-tools/packaging", "/extern/fdp-tools/scripts",
+    "/extern/fdp-tools/tests", "/extern/fdp-tools/completions",
+]
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "VERSION"
+regex = "(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+)"
+
+[tool.scikit-build.cmake.define]
+FDP_GUI_BUILD_QT = "ON"
+FDP_GUI_BUILD_TESTS = "OFF"
+# libfdp only: the fdp-* commands and fdptools are Fermi-Data-Platform-Tools.
+FDP_BUILD_CLI = "OFF"
+FDP_BUILD_PYTHON = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_launcher.py"]
+
+# Wheels (docs/PYPI.md).  libfdp's C++ dependencies are static libraries from
+# vcpkg (the Tools recipe); Qt 6.8 headers from aqtinstall, for linking only.
+[tool.cibuildwheel]
+build = "cp312-*"      # py3-none wheel: one build per platform
+skip = ["*-musllinux_*", "*-win*", "*-manylinux_i686"]
+build-frontend = "build"
+before-all = "bash {project}/packaging/pypi/build-deps.sh"
+test-requires = ["pytest"]
+test-command = "python {project}/packaging/pypi/test_wheel.py"
+# PySide6's aarch64 wheels need glibc 2.39, the build container has 2.28: that
+# wheel is tested on an Ubuntu 24.04 runner (.github/workflows/pypi.yml).
+test-skip = "*-manylinux_aarch64"
+
+[tool.cibuildwheel.linux]
+environment = { CMAKE_TOOLCHAIN_FILE = "/opt/vcpkg/scripts/buildsystems/vcpkg.cmake", CMAKE_PREFIX_PATH = "/opt/qt6", QT_QPA_PLATFORM = "offscreen", SKBUILD_CMAKE_DEFINE = "FDP_WITH_XROOTD=OFF;FDP_WITH_OPENMP=OFF" }
+# Qt is a dependency (PySide6-Essentials), never copied into the wheel.
+repair-wheel-command = "auditwheel repair --exclude 'libQt6*.so.6' -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "14.0", CMAKE_TOOLCHAIN_FILE = "$HOME/fdp-vcpkg/scripts/buildsystems/vcpkg.cmake", CMAKE_PREFIX_PATH = "$HOME/fdp-qt6", QT_QPA_PLATFORM = "offscreen", SKBUILD_CMAKE_DEFINE = "FDP_WITH_XROOTD=OFF;FDP_WITH_OPENMP=OFF;VCPKG_TARGET_TRIPLET=arm64-osx-wheel" }
+# The Qt frameworks are found at run time in PySide6 (not present at repair time).
+repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} --ignore-missing-dependencies -w {dest_dir} -v {wheel}"

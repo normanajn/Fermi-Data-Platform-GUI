@@ -1,0 +1,53 @@
+.TH PYPI-BUILD-DEPS 1 "2026-12-31" "fdp-gui 0.20.1" "Fermi Data Platform GUIs"
+.SH NAME
+pypi-build-deps \- install what the Fermi-Data-Platform-GUI wheels are built with
+.SH SYNOPSIS
+.B packaging/pypi/build\-deps.sh
+.SH DESCRIPTION
+Prepares a machine (or the manylinux container) for building the PyPI wheel of
+\fBfdp\-qt\fP.  \fBcibuildwheel\fP runs it as its \fBbefore\-all\fP step
+(\fBpyproject.toml\fP); it can also be run by hand before a local
+\fBpython \-m build\fP.  It is idempotent: work already done is skipped.
+.IP 1. 3
+libfdp's C++ dependencies (Boost, yaml-cpp, OpenSSL; libcurl on Linux) as
+static libraries from vcpkg, by running the recipe of the pinned
+Fermi-Data-Platform-Tools, \fBextern/fdp\-tools/packaging/pypi/build\-deps.sh\fP.
+vcpkg goes to \fB/opt/vcpkg\fP (Linux) or \fB~/fdp\-vcpkg\fP (macOS).
+.IP 2. 3
+Qt \fBQT_VERSION\fP (qtbase; Linux also its ICU) with \fBaqtinstall\fP, in a
+virtual environment of its own (\fB/opt/aqt\fP, \fB~/fdp\-aqt\fP).  This Qt
+is only linked against and never copied into the wheel: at run time Qt comes
+from PySide6-Essentials (docs/DECISIONS.md G7).  A symbolic link
+\fB/opt/qt6\fP (Linux) or \fB~/fdp\-qt6\fP (macOS) points to it, for
+\fBCMAKE_PREFIX_PATH\fP.  On macOS the AGL framework, which Qt 6.8's CMake
+package links and the macOS 26 SDK no longer has, is removed from
+\fBFindWrapOpenGL.cmake\fP of that copy.
+.IP 3. 3
+Linux: with \fBdnf\fP, the OpenGL and xkbcommon headers Qt's CMake package
+needs, and the run-time libraries of PySide6's Qt for the wheel test with the
+offscreen platform.
+.SH ENVIRONMENT
+.TP
+.B QT_VERSION
+Qt to build against (default 6.8.3).  It sets the oldest PySide6 the wheel
+works with; keep it in step with the dependency in \fBpyproject.toml\fP.
+.TP
+.B AQT_VERSION
+aqtinstall version (default 3.3.0).
+.SH FILES
+.TP
+.B ~/fdp\-qt/\fIVERSION\fP/macos\fR, \fB/opt/Qt/\fIVERSION\fP/gcc_64\fR, \fB.../gcc_arm64
+The Qt installations.
+.SH EXAMPLES
+.nf
+packaging/pypi/build\-deps.sh
+export MACOSX_DEPLOYMENT_TARGET=14.0 CMAKE_PREFIX_PATH=$HOME/fdp\-qt6
+export CMAKE_TOOLCHAIN_FILE=$HOME/fdp\-vcpkg/scripts/buildsystems/vcpkg.cmake
+export SKBUILD_CMAKE_DEFINE="FDP_WITH_XROOTD=OFF;FDP_WITH_OPENMP=OFF;VCPKG_TARGET_TRIPLET=arm64\-osx\-wheel"
+python \-m build \-\-wheel
+.fi
+.SH SEE ALSO
+.BR pypi\-test\-wheel (1),
+.BR fdp\-qt (1),
+.BR bootstrap (1);
+\fBdocs/PYPI.md\fP

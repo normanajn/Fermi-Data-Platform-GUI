@@ -1,0 +1,50 @@
+.TH PYPI-TEST-WHEEL 1 "2026-12-31" "fdp-gui 0.20.1" "Fermi Data Platform GUIs"
+.SH NAME
+pypi-test-wheel \- check an installed Fermi-Data-Platform-GUI wheel
+.SH SYNOPSIS
+.B python packaging/pypi/test_wheel.py
+.SH DESCRIPTION
+Run with the Python of the environment the wheel is installed in.
+\fBcibuildwheel\fP runs it after each wheel build, and the PyPI workflow runs it
+after installing from TestPyPI.  It starts \fBfdp\-qt\fP as a user would,
+through the entry script with the environment not activated, and stops at the
+first failed check:
+.IP \(bu 2
+the distribution depends on Fermi-Data-Platform-htgettoken and
+PySide6-Essentials only, and the upstream \fBhtgettoken\fP distribution is not
+installed;
+.IP \(bu 2
+\fBfdp_gui\fP reports the distribution's version, its program exists, PySide6's
+Qt directory is found, and \fBhtgettoken\fP is on the \fBPATH\fP the launcher
+gives the program;
+.IP \(bu 2
+linkage: libfdp from \fBfdp_gui/lib\fP, Qt from PySide6, no run path or library
+from the build machine (\fBotool\fP on macOS, \fBreadelf\fP and \fBldd\fP on
+Linux);
+.IP \(bu 2
+\fBfdp\-qt \-\-version\fP prints the distribution's version;
+.IP \(bu 2
+the main window opens and is saved with \fB\-\-screenshot\fP.  The WebDAV
+endpoint is set to a closed local port, so no network is needed;
+.IP \(bu 2
+\fBtests/test_launcher.py\fP with pytest, if the source tree is next to the
+script.
+.SH ENVIRONMENT
+.TP
+.B QT_QPA_PLATFORM
+Defaults to \fBoffscreen\fP (no display needed).  Set it to \fBxcb\fP,
+\fBwayland\fP or \fBcocoa\fP to open the window on screen.
+.PP
+\fBFDP_*\fP and \fBBEARER_TOKEN*\fP variables are removed and
+\fBFDP_CONFIG\fP/\fBFDP_ENV_FILE\fP set to \fB/dev/null\fP for the program.
+.SH EXIT STATUS
+0 when all checks pass; otherwise an assertion error with the failing values.
+.SH EXAMPLES
+.nf
+python3 \-m venv /tmp/w && /tmp/w/bin/pip install pytest wheelhouse/*.whl
+QT_QPA_PLATFORM=offscreen /tmp/w/bin/python packaging/pypi/test_wheel.py
+.fi
+.SH SEE ALSO
+.BR pypi\-build\-deps (1),
+.BR fdp\-qt (1);
+\fBdocs/PYPI.md\fP
