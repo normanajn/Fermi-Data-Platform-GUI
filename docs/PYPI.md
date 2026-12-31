@@ -18,7 +18,7 @@ site-packages/
 
 | | Linux | macOS |
 |---|---|---|
-| Wheels | `py3-none-manylinux_2_28_x86_64`, `py3-none-manylinux_2_28_aarch64` | `py3-none-macosx_14_0_arm64` |
+| Wheels | `py3-none-manylinux_2_28_x86_64`; aarch64 built in the manylinux_2_39 image | `py3-none-macosx_14_0_arm64` |
 | Qt | PySide6-Essentials 6.8 - 6.x (built against Qt 6.8.3) | same |
 | Effective glibc | 2.28 (x86_64), 2.39 (aarch64: PySide6's own wheels) | - |
 | libfdp | shared, `fdp_gui/lib` | shared |

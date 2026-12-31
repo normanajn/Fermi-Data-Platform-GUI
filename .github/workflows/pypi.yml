@@ -71,8 +71,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: "dist-${{ matrix.name }}", path: dist/*.whl, if-no-files-found: error}
 
-  # PySide6's aarch64 wheels need glibc 2.39, newer than the manylinux_2_28
-  # build container: the aarch64 wheel is tested here instead.
+  # The aarch64 wheel once more on a plain distribution (Ubuntu 24.04, glibc
+  # 2.39 as PySide6's aarch64 wheels need), outside the build container.
   test-aarch64:
     needs: wheels
     runs-on: ubuntu-24.04-arm

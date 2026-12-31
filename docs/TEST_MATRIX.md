@@ -14,7 +14,9 @@ Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 | Qt platform plugins found in `PySide6/Qt/plugins` without `QT_PLUGIN_PATH` (`QT_DEBUG_PLUGINS`) | pass |
 | Normal CMake build with Qt 6.11.3: ctest 3/3 (QtTest, installer, `wheel-launcher-tests`); `.app` bundle and install layout unchanged | pass |
 | cibuildwheel Linux aarch64 in Docker | **not run**: dnf in the container rejects the intercepted TLS certificate of the AlmaLinux mirror |
-| Linux x86_64 / aarch64 wheels, sdist build on Ubuntu, TestPyPI install test | CI (not yet run) |
+| CI PR #10 run 1: sdist (incl. build on Ubuntu), macOS wheel, ci linux/macos | pass |
+| CI PR #10 run 1: aarch64 wheel in manylinux_2_28 | **fail**: aqt arm64 Qt `moc` needs GLIBC_2.38; moved to manylinux_2_39 |
+| Linux x86_64 / aarch64 wheels, TestPyPI install test | CI |
 | fdp-qt from the wheel on a real display (cocoa, xcb/wayland) and a token login | **not run** |
 
 ## 0.20.1: libfdp 0.20.2 (2026-12-17, macOS 26 arm64)

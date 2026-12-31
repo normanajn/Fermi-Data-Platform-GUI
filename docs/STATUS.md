@@ -35,9 +35,10 @@ for the app version compares with `VERSION` instead of libfdp's version.
 | `packaging/pypi`: build-deps.sh, test_wheel.py, page README; man pages | done |
 | macOS arm64 wheel: build, delocate, twine, install and test_wheel.py with PySide6 6.8.3 and 6.12.1 | done (local) |
 | sdist: build, twine check | done (local); build from sdist on Ubuntu: CI |
-| Linux x86_64 / aarch64 wheels (cibuildwheel, manylinux_2_28) | not run: CI (local container blocked by TLS interception) |
+| Linux x86_64 wheel (cibuildwheel, manylinux_2_28) | CI, PR #10 |
+| Linux aarch64 wheel | first CI run failed: aqt's arm64 Qt needs glibc 2.38 in the manylinux_2_28 container; moved to manylinux_2_39 (G9) |
 | `.github/workflows/pypi.yml` | written, not yet run |
-| Pending publisher in the PyPI organization Fermi-Data-Platform; TestPyPI; GitHub environments `testpypi`, `pypi` | **user action** |
+| Pending publisher in the PyPI organization Fermi-Data-Platform; TestPyPI; GitHub environments `testpypi`, `pypi` (reviewer, tags only) | done (user, 2026-12-31) |
 | First TestPyPI trial (`testpypi/0.20.1` branch), then tag | open |
 | Move Fermi-Data-Platform-Tools and -htgettoken into the organization | user decision (both are personal projects today) |
 

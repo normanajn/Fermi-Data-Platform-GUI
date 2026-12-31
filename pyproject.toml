@@ -93,11 +93,11 @@ build-frontend = "build"
 before-all = "bash {project}/packaging/pypi/build-deps.sh"
 test-requires = ["pytest"]
 test-command = "python {project}/packaging/pypi/test_wheel.py"
-# PySide6's aarch64 wheels need glibc 2.39, the build container has 2.28: that
-# wheel is tested on an Ubuntu 24.04 runner (.github/workflows/pypi.yml).
-test-skip = "*-manylinux_aarch64"
 
 [tool.cibuildwheel.linux]
+# aarch64 in manylinux_2_39: aqt's arm64 Qt (moc, rcc, libQt6*) needs glibc 2.38,
+# and PySide6's aarch64 wheels need 2.39 anyway (G9).  x86_64 stays 2_28.
+manylinux-aarch64-image = "quay.io/pypa/manylinux_2_39_aarch64@sha256:2366c2d84e139f44d58f0787d2951c6612037e233617e48856b15c588b096f3f"  # 2026.12.31-1
 environment = { CMAKE_TOOLCHAIN_FILE = "/opt/vcpkg/scripts/buildsystems/vcpkg.cmake", CMAKE_PREFIX_PATH = "/opt/qt6", QT_QPA_PLATFORM = "offscreen", SKBUILD_CMAKE_DEFINE = "FDP_WITH_XROOTD=OFF;FDP_WITH_OPENMP=OFF" }
 # Qt is a dependency (PySide6-Essentials), never copied into the wheel.
 repair-wheel-command = "auditwheel repair --exclude 'libQt6*.so.6' -w {dest_dir} {wheel}"
