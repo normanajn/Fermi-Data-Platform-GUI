@@ -24,7 +24,7 @@ case "$(uname -s)" in
     # Qt6Gui's CMake package needs the OpenGL and xkbcommon headers; the
     # rest is what PySide6's QtGui and the offscreen plugin load at run time.
     dnf install -y -q mesa-libGL-devel mesa-libEGL-devel libxkbcommon-devel \
-        fontconfig freetype dbus-libs glib2
+        fontconfig freetype dbus-libs glib2 gdb   # gdb: test_wheel.py backtraces
     py=/opt/python/cp312-cp312/bin/python
     aqt_venv=/opt/aqt; qt_root=/opt/Qt; link=/opt/qt6
     case "$(uname -m)" in

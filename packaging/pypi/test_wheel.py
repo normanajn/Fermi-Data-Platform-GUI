@@ -90,7 +90,28 @@ elif sys.platform.startswith("linux"):
     assert os.path.realpath(libs["libfdp.so"]).startswith(os.path.realpath(os.path.dirname(fdp_gui.__file__))), libs
 print("  linkage ok")
 
+
+
+def diagnose(r, args):
+    """After a crash: the same command under gdb (Linux, if installed) and with
+    QT_DEBUG_PLUGINS, so the CI log shows where it happened."""
+    if r.returncode >= 0:
+        return
+    print("  fdp-qt died with signal %d; diagnostics:" % -r.returncode)
+    import shutil
+    if sys.platform.startswith("linux") and shutil.which("gdb"):
+        g = subprocess.run(["gdb", "-batch", "-nx", "-ex", "run", "-ex", "bt 40", "-ex", "info sharedlibrary",
+                            "--args", _launcher.EXE] + list(args), env=launch_env,
+                           capture_output=True, text=True, timeout=300)
+        print(g.stdout[-20000:], g.stderr[-4000:])
+    d = dict(launch_env, QT_DEBUG_PLUGINS="1")
+    q = subprocess.run([_launcher.EXE] + list(args), env=d, capture_output=True, text=True, timeout=120)
+    print(q.stderr[-8000:])
+
+
+launch_env = _launcher.environment(base=env, qt=qt)
 r = run("fdp-qt", "--version")
+diagnose(r, ["--version"])
 assert r.returncode == 0 and r.stdout.split() == ["fdp-qt", version], (r.returncode, r.stdout, r.stderr)
 print("  fdp-qt --version:", r.stdout.strip())
 
