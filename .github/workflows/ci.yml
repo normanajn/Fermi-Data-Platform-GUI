@@ -45,6 +45,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
+      # vcpkg builds Qt from source (over an hour): keep its binary packages.
+      - name: vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: C:/vcpkg-binary-cache
+          key: vcpkg-win-${{ hashFiles('bootstrap.ps1') }}-${{ github.run_id }}
+          restore-keys: vcpkg-win-${{ hashFiles('bootstrap.ps1') }}-
       - name: Bootstrap, build, test
         shell: pwsh
-        run: ./bootstrap.ps1 -InstallDeps -Vcpkg C:/vcpkg
+        env:
+          VCPKG_BINARY_SOURCES: clear;files,C:/vcpkg-binary-cache,readwrite
+        run: |
+          New-Item -ItemType Directory -Force C:/vcpkg-binary-cache | Out-Null
+          ./bootstrap.ps1 -InstallDeps -Vcpkg C:/vcpkg

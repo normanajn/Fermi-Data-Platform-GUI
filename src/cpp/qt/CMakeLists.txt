@@ -75,8 +75,11 @@ if(FDP_GUI_BUILD_TESTS)
     target_link_libraries(fdp-qt-tests PRIVATE fdp_qt_lib Qt6::Test Qt6::Network)
     # The RemoteBrowser test runs the mock dCache of fdp-tools (tests/python) when a Python is configured.
     if(Python3_EXECUTABLE)
-        target_compile_definitions(fdp-qt-tests PRIVATE FDP_TEST_PYTHON="${Python3_EXECUTABLE}"
-                                   FDP_TEST_MOCK_DCACHE="${FDP_TOOLS_DIR}/tests/python/mock_dcache.py")
+        # Forward slashes: a Windows path with backslashes is not a valid C string.
+        file(TO_CMAKE_PATH "${Python3_EXECUTABLE}" _fdp_test_python)
+        file(TO_CMAKE_PATH "${FDP_TOOLS_DIR}/tests/python/mock_dcache.py" _fdp_test_mock)
+        target_compile_definitions(fdp-qt-tests PRIVATE FDP_TEST_PYTHON="${_fdp_test_python}"
+                                   FDP_TEST_MOCK_DCACHE="${_fdp_test_mock}")
     endif()
     add_test(NAME fdp-qt-tests COMMAND fdp-qt-tests -platform offscreen)
 endif()
