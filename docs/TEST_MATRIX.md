@@ -2,6 +2,15 @@
 
 Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 
+## 0.21.0: PyPI distribution (2026-12-31)
+
+| Check | Result |
+|---|---|
+| Merged: #10 (PyPI), #8 (Windows `fdp-qt-tests`), #9 (`bootstrap.sh` apt list); no conflicts | - |
+| PR #8 CI: linux, macos, windows | pass |
+| Wheels and TestPyPI install test: see the PyPI section below (TestPyPI 0.20.1 is the trial; 0.21.0 is tested again by the tag run) | pass |
+| `ci` on `main` after the merges, and the 0.21.0 tag run | CI |
+
 ## PyPI packaging, branch feature/pypi (2026-12-31, macOS 26 arm64)
 
 | Check | Result |
