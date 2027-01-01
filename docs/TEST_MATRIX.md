@@ -18,7 +18,9 @@ Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 | CI PR #10 run 1: aarch64 wheel in manylinux_2_28 | **fail**: aqt arm64 Qt `moc` needs GLIBC_2.38; moved to manylinux_2_39 |
 | CI PR #10 run 2-3: x86_64 wheel built, linkage ok, `fdp-qt --version` **SIGSEGV** with PySide6 6.9.3; gdb: `__glDispatchInit` in the libGLdispatch auditwheel grafted (fdp-qt linked libOpenGL/libGLX through Qt6::Gui) | fixed: no GL link; test asserts no GL NEEDED and nothing grafted |
 | CI PR #10 run 3: aarch64 in manylinux_2_39, vcpkg OpenSSL Configure failed (Perl modules) | fixed: full `perl` |
-| Linux x86_64 / aarch64 wheels, TestPyPI install test | CI |
+| CI PR #10 (492de3e): wheels linux-x86_64, linux-aarch64 (manylinux_2_39), macos-arm64 with test_wheel.py; test-aarch64 on Ubuntu 24.04; sdist | pass |
+| TestPyPI 0.20.1: upload; install with `--no-deps --only-binary` + PyPI deps and test_wheel.py on ubuntu-24.04, ubuntu-24.04-arm, macos-15 | pass |
+| `ci` windows: `fdp-qt-tests` fails as on `main` (STATUS open item 1); `wheel-launcher-tests` passes | pre-existing |
 | fdp-qt from the wheel on a real display (cocoa, xcb/wayland) and a token login | **not run** |
 
 ## 0.20.1: libfdp 0.20.2 (2026-12-17, macOS 26 arm64)

@@ -37,9 +37,10 @@ for the app version compares with `VERSION` instead of libfdp's version.
 | sdist: build, twine check | done (local); build from sdist on Ubuntu: CI |
 | Linux x86_64 wheel (cibuildwheel, manylinux_2_28) | CI, PR #10 |
 | Linux aarch64 wheel | first CI run failed: aqt's arm64 Qt needs glibc 2.38 in the manylinux_2_28 container; moved to manylinux_2_39 (G9) |
-| `.github/workflows/pypi.yml` | written, not yet run |
+| `.github/workflows/pypi.yml` | green on PR #10 (run for 492de3e) |
 | Pending publisher in the PyPI organization Fermi-Data-Platform; TestPyPI; GitHub environments `testpypi`, `pypi` (reviewer, tags only) | done (user, 2026-12-31) |
-| First TestPyPI trial (`testpypi/0.20.1` branch), then tag | open |
+| TestPyPI trial `testpypi/0.20.1` (492de3e): sdist + 3 wheels uploaded, installed and tested on ubuntu-24.04, ubuntu-24.04-arm, macos-15 | done (2026-12-31) |
+| Merge PR #10, tag `X.Y.Z`, approve environment `pypi` | open |
 | Move Fermi-Data-Platform-Tools and -htgettoken into the organization | user decision (both are personal projects today) |
 
 ## Open items
