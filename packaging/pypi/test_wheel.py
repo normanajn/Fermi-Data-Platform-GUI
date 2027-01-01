@@ -77,8 +77,15 @@ elif sys.platform.startswith("linux"):
     out = subprocess.run(["readelf", "-d", _launcher.EXE], capture_output=True, text=True, check=True).stdout
     runpath = re.search(r"\((?:RUNPATH|RPATH)\)\s+Library r(?:un)?path: \[([^\]]*)\]", out)
     assert runpath, out
-    for p in runpath.group(1).split(":"):   # auditwheel may add $ORIGIN/../../Fermi_Data_Platform_GUI.libs
+    for p in runpath.group(1).split(":"):
         assert p.startswith("$ORIGIN"), "build path in the run path: " + runpath.group(1)
+    needed = re.findall(r"\(NEEDED\)\s+Shared library: \[([^\]]+)\]", out)
+    gl = [n for n in needed if re.match(r"lib(GL|GLX|OpenGL|EGL|GLdispatch)\b", n)]
+    assert not gl, "fdp-qt links OpenGL (auditwheel would copy glvnd into the wheel): %s" % gl
+    # Nothing grafted by auditwheel: libfdp's dependencies are static, Qt is PySide6's.
+    site = os.path.dirname(os.path.dirname(os.path.abspath(fdp_gui.__file__)))
+    grafted = [d for d in os.listdir(site) if d.lower().startswith("fermi_data_platform_gui") and d.endswith(".libs")]
+    assert not grafted, "libraries copied into the wheel by auditwheel: %s" % os.listdir(os.path.join(site, grafted[0]))
     ldd_env = dict(env)
     ldd_env.update({k: v for k, v in launch_env.items() if k == "LD_LIBRARY_PATH"})
     out = subprocess.run(["ldd", _launcher.EXE], env=ldd_env, capture_output=True, text=True, check=True).stdout

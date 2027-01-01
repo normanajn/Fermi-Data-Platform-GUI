@@ -1,3 +1,11 @@
+if(SKBUILD AND UNIX AND NOT APPLE)
+    # Wheel: Qt6::Gui's link interface adds OpenGL (GLVND: libOpenGL, libGLX),
+    # which fdp-qt never calls.  auditwheel would copy those and libGLdispatch
+    # into the wheel, and a second libGLdispatch next to the system one that
+    # PySide6's QtGui loads crashes at start (G9).  FindWrapOpenGL.cmake stops
+    # when this target exists, so no GL library is linked at all.
+    add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+endif()
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Test)
 set(CMAKE_AUTOMOC ON)
 

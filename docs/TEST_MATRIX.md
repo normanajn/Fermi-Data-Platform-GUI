@@ -16,6 +16,8 @@ Results up to 0.18.1 are in `extern/fdp-tools/docs/TEST_MATRIX.md`.
 | cibuildwheel Linux aarch64 in Docker | **not run**: dnf in the container rejects the intercepted TLS certificate of the AlmaLinux mirror |
 | CI PR #10 run 1: sdist (incl. build on Ubuntu), macOS wheel, ci linux/macos | pass |
 | CI PR #10 run 1: aarch64 wheel in manylinux_2_28 | **fail**: aqt arm64 Qt `moc` needs GLIBC_2.38; moved to manylinux_2_39 |
+| CI PR #10 run 2-3: x86_64 wheel built, linkage ok, `fdp-qt --version` **SIGSEGV** with PySide6 6.9.3; gdb: `__glDispatchInit` in the libGLdispatch auditwheel grafted (fdp-qt linked libOpenGL/libGLX through Qt6::Gui) | fixed: no GL link; test asserts no GL NEEDED and nothing grafted |
+| CI PR #10 run 3: aarch64 in manylinux_2_39, vcpkg OpenSSL Configure failed (Perl modules) | fixed: full `perl` |
 | Linux x86_64 / aarch64 wheels, TestPyPI install test | CI |
 | fdp-qt from the wheel on a real display (cocoa, xcb/wayland) and a token login | **not run** |
 
