@@ -17,6 +17,12 @@ AQT_VERSION="${AQT_VERSION:-3.3.0}"
 here="$(cd "$(dirname "$0")" && pwd)"
 top="$(cd "$here/../.." && pwd)"
 
+# The aarch64 image is manylinux_2_39 (AlmaLinux 10), where OpenSSL's Configure
+# needs core Perl modules (FindBin, lib, File::Compare ...) that are separate
+# packages there: the full "perl" before the Tools recipe builds OpenSSL.
+if [ "$(uname -s)" = Linux ]; then
+    dnf install -y -q perl
+fi
 bash "$top/extern/fdp-tools/packaging/pypi/build-deps.sh"
 
 case "$(uname -s)" in
