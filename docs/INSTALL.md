@@ -2,6 +2,18 @@
 
 All commands run from the repository root unless noted.
 
+## 0. With pip (fdp-qt only)
+
+```sh
+python3 -m venv ~/fdp-gui && ~/fdp-gui/bin/pip install Fermi-Data-Platform-GUI
+~/fdp-gui/bin/fdp-qt                     # or: pipx install Fermi-Data-Platform-GUI
+```
+
+The wheel contains fdp-qt and its own libfdp; Qt 6 comes from the dependency
+PySide6-Essentials and htgettoken from Fermi-Data-Platform-htgettoken.  The
+extra `[tools]` adds the `fdp-*` commands.  Platforms, building the wheels and
+releasing: `docs/PYPI.md`.
+
 ## 1. Source and dependencies
 
 ```sh
@@ -172,3 +184,8 @@ cd src/swift && xcodebuild -project FDPBrowser.xcodeproj -scheme FDPBrowser \
 ```
 
 libfdp, CLI and Python tests run in Fermi-Data-Platform-Tools.
+
+The wheel's entry point has its own tests (`tests/test_launcher.py`, ctest
+`wheel-launcher-tests`, no PySide6 needed); an installed wheel is checked with
+`QT_QPA_PLATFORM=offscreen python packaging/pypi/test_wheel.py`
+(`pypi-test-wheel(1)`).

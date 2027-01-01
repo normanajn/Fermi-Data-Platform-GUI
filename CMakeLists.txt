@@ -50,7 +50,11 @@ elseif(UNIX)
     set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
 
-install(FILES COPYING DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/fdp-gui)
+# A wheel (scikit-build-core sets SKBUILD) carries COPYING in its .dist-info
+# (pyproject.toml) and installs only into fdp_gui/ (src/cpp/qt/CMakeLists.txt).
+if(NOT SKBUILD)
+    install(FILES COPYING DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/fdp-gui)
+endif()
 
 if(FDP_GUI_BUILD_TESTS)
     enable_testing()
@@ -58,12 +62,17 @@ if(FDP_GUI_BUILD_TESTS)
     if(APPLE AND Python3_Interpreter_FOUND)
         add_test(NAME macos-installer-tests COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/test_installer.py)
     endif()
+    if(Python3_Interpreter_FOUND)   # the wheel's entry point (pytest not needed)
+        add_test(NAME wheel-launcher-tests COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/test_launcher.py)
+    endif()
 endif()
 
 # ---------------------------------------------------------------- fdp-qt
 if(FDP_GUI_BUILD_QT)
     add_subdirectory(src/cpp/qt)
-    install(FILES man/man1/fdp-qt.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+    if(NOT SKBUILD)
+        install(FILES man/man1/fdp-qt.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+    endif()
 endif()
 
 message(STATUS "fdp-gui ${PROJECT_VERSION}: qt=${FDP_GUI_BUILD_QT} tests=${FDP_GUI_BUILD_TESTS} core=${FDP_TOOLS_DIR}")

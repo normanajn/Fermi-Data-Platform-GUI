@@ -1,3 +1,11 @@
+if(SKBUILD AND UNIX AND NOT APPLE)
+    # Wheel: Qt6::Gui's link interface adds OpenGL (GLVND: libOpenGL, libGLX),
+    # which fdp-qt never calls.  auditwheel would copy those and libGLdispatch
+    # into the wheel, and a second libGLdispatch next to the system one that
+    # PySide6's QtGui loads crashes at start (G9).  FindWrapOpenGL.cmake stops
+    # when this target exists, so no GL library is linked at all.
+    add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+endif()
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Test)
 set(CMAKE_AUTOMOC ON)
 
@@ -29,7 +37,13 @@ if(APPLE)
 elseif(WIN32)
     list(APPEND FDP_QT_PLATFORM_SOURCES fdp-qt.rc)
 endif()
-qt_add_executable(fdp-qt WIN32 MACOSX_BUNDLE main.cpp ${FDP_QT_PLATFORM_SOURCES})
+# The wheel holds a plain executable: a bundle would need Qt inside it.
+if(SKBUILD)
+    set(FDP_QT_BUNDLE)
+else()
+    set(FDP_QT_BUNDLE MACOSX_BUNDLE)
+endif()
+qt_add_executable(fdp-qt WIN32 ${FDP_QT_BUNDLE} main.cpp ${FDP_QT_PLATFORM_SOURCES})
 target_link_libraries(fdp-qt PRIVATE fdp_qt_lib)
 target_compile_definitions(fdp-qt PRIVATE FDP_GUI_VERSION="${PROJECT_VERSION}")
 qt_add_resources(fdp-qt "fdp_qt_icons" PREFIX "/"
@@ -45,11 +59,31 @@ set_target_properties(fdp-qt PROPERTIES
 # levels below <prefix> in fdp-qt.app/Contents/MacOS, not one), plus the
 # directories it was linked from outside the system paths, e.g. a private
 # Qt in ~/Qt (aqtinstall).
-if(APPLE)
-    set_target_properties(fdp-qt PROPERTIES INSTALL_RPATH "@executable_path/../../../${CMAKE_INSTALL_LIBDIR}")
+if(SKBUILD)
+    # Wheel (docs/PYPI.md): fdp_gui/bin/fdp-qt, its own libfdp in fdp_gui/lib,
+    # and Qt from PySide6-Essentials in the same site-packages
+    # (site-packages/PySide6/Qt/lib); fdp_gui._launcher covers other layouts.
+    # No build-tree paths in the run path, Qt is not copied into the wheel.
+    if(APPLE)
+        set(_o "@loader_path")
+    else()
+        set(_o "$ORIGIN")
+        # Only the libraries fdp-qt itself uses (not libGL etc. from Qt6::Gui's
+        # link interface), so the wheel repair has nothing else to look for.
+        target_link_options(fdp-qt PRIVATE "LINKER:--as-needed")
+    endif()
+    set_target_properties(fdp-qt PROPERTIES
+        INSTALL_RPATH "${_o}/../lib;${_o}/../../PySide6/Qt/lib"
+        INSTALL_RPATH_USE_LINK_PATH OFF)
+    install(TARGETS fdp-qt RUNTIME DESTINATION fdp_gui/bin)
+    install(TARGETS fdp LIBRARY DESTINATION fdp_gui/lib RUNTIME DESTINATION fdp_gui/lib)
+else()
+    if(APPLE)
+        set_target_properties(fdp-qt PROPERTIES INSTALL_RPATH "@executable_path/../../../${CMAKE_INSTALL_LIBDIR}")
+    endif()
+    set_target_properties(fdp-qt PROPERTIES INSTALL_RPATH_USE_LINK_PATH ON)
+    install(TARGETS fdp-qt BUNDLE DESTINATION . RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
-set_target_properties(fdp-qt PROPERTIES INSTALL_RPATH_USE_LINK_PATH ON)
-install(TARGETS fdp-qt BUNDLE DESTINATION . RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Qt loads its platform plugin from platforms\ next to the exe. vcpkg's applocal
 # step copies the Qt DLLs but no plugins, so without this fdp-qt cannot start and

@@ -16,7 +16,17 @@ also builds the macOS installer packages (app, command-line tools, htgettoken).
 ![fdp-qt](docs/images/fdp-qt-metadata.png)
 ![FDP Browser](docs/images/fdp-browser.png)
 
-## Quick start
+## Install with pip
+
+```sh
+python3 -m pip install Fermi-Data-Platform-GUI    # fdp-qt; Qt 6 from PySide6-Essentials
+fdp-qt
+```
+
+Linux x86_64/aarch64 and macOS 14+ arm64 (planned first release; see
+[PYPI](docs/PYPI.md)).
+
+## Quick start (from source)
 
 ```sh
 git clone --recurse-submodules git@github.com:normanajn/Fermi-Data-Platform-GUI.git
@@ -31,7 +41,7 @@ Windows 11: `powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -InstallDeps
 
 Documentation: [INSTALL](docs/INSTALL.md) · [USAGE](docs/USAGE.md) ·
 [DESIGN](docs/DESIGN.md) · [DECISIONS](docs/DECISIONS.md) ·
-[STATUS](docs/STATUS.md) · [TEST MATRIX](docs/TEST_MATRIX.md) · man pages in
+[STATUS](docs/STATUS.md) · [TEST MATRIX](docs/TEST_MATRIX.md) · [PYPI](docs/PYPI.md) · man pages in
 `man/` (`man -M man fdp-qt`).  Tokens, roles and configuration keys are
 documented in the Tools repository.
 

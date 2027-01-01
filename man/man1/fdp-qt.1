@@ -133,6 +133,15 @@ Help and version.
 with \fBtoken.htgettoken\fP;
 .BR start\-fdp\-qt (1)
 puts the project's \fBvenv/bin\fP on \fBPATH\fP.
+.PP
+Installed with pip (\fBFermi\-Data\-Platform\-GUI\fP), \fBfdp\-qt\fP is a
+Python entry script that starts \fIsite-packages\fP\fB/fdp_gui/bin/fdp\-qt\fP.
+It appends its own scripts directory (where pip put \fBhtgettoken\fP) to
+\fBPATH\fP, and takes Qt from PySide6-Essentials: through the program's run
+path when PySide6 is in the same \fIsite-packages\fP, otherwise by putting
+\fBPySide6/Qt/lib\fP in front of \fBLD_LIBRARY_PATH\fP (Linux) or
+\fBDYLD_FRAMEWORK_PATH\fP (macOS).
+\fBpython \-m fdp_gui\fP is the same.
 .SH EXAMPLES
 .nf
 \&./start\-fdp\-qt.sh \-\-remote /amsc/dune \-\-local ~/data
@@ -143,6 +152,7 @@ QT_QPA_PLATFORM=offscreen fdp\-qt \-r /amsc/public/treasure/aoj/data \e
 .fi
 .SH SEE ALSO
 .BR fdp\-browser (1),
+.BR pypi\-test\-wheel (1),
 .BR start\-fdp\-qt (1),
 .BR stop\-fdp\-qt (1),
 .BR fdp\-diag (1),
